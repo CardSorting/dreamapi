@@ -551,7 +551,7 @@ defmodule DreamapiWeb.ModelsRankingLive do
                 </tr>
               </thead>
               <tbody class="divide-y divide-base-content/10">
-                <tr :for={{model, index} <- Enum.with_index(@filtered_models, 1)} class="hover:bg-base-200/50 transition-colors cursor-pointer group" phx-click="view_model" phx-value-model_id={model.id}>
+                <tr :for={{model, index} <- Enum.with_index(@filtered_models, 1)} class="hover:bg-base-200/50 transition-colors group">
                   <td class="px-4 py-3 whitespace-nowrap">
                     <div class="flex items-center gap-2">
                       <div class={[
@@ -587,7 +587,13 @@ defmodule DreamapiWeb.ModelsRankingLive do
                         🎨
                       </div>
                       <div class="min-w-0 flex-1">
-                        <div class="text-sm font-bold text-base-content group-hover:text-yellow-600 transition-colors truncate">{model.name}</div>
+                        <button 
+                          phx-click="view_model" 
+                          phx-value-model_id={model.id}
+                          class="text-sm font-bold text-base-content group-hover:text-yellow-600 transition-colors truncate text-left hover:underline"
+                        >
+                          {model.name}
+                        </button>
                         <div class="text-xs text-base-content/60 truncate">{model.notes}</div>
                       </div>
                     </div>
@@ -624,13 +630,11 @@ defmodule DreamapiWeb.ModelsRankingLive do
                     </div>
                   </td>
                   <td class="px-4 py-3 whitespace-nowrap text-sm font-medium">
-                    <div class="flex items-center gap-1" phx-click="view_model" phx-value-model_id={model.id} phx-click-away>
+                    <div class="flex items-center gap-1">
                       <.button 
                         navigate={~p"/models/#{model.id}"} 
                         variant="primary" 
                         class="px-3 py-1.5 text-xs font-bold rounded-md"
-                        phx-click="view_model" 
-                        phx-value-model_id={model.id}
                       >
                         View
                       </.button>
@@ -639,8 +643,6 @@ defmodule DreamapiWeb.ModelsRankingLive do
                         phx-value-model_id={model.id}
                         class="p-1.5 rounded-md hover:bg-red-100 transition-colors"
                         title="Like this model"
-                        phx-click="like_model" 
-                        phx-value-model_id={model.id}
                       >
                         <.icon name="hero-heart" class="size-3 text-base-content/60 hover:text-red-500 transition-colors" />
                       </button>
@@ -649,8 +651,6 @@ defmodule DreamapiWeb.ModelsRankingLive do
                         phx-value-model_id={model.id}
                         class="p-1.5 rounded-md hover:bg-yellow-100 transition-colors"
                         title="Bookmark this model"
-                        phx-click="bookmark_model" 
-                        phx-value-model_id={model.id}
                       >
                         <.icon name="hero-bookmark" class="size-3 text-base-content/60 hover:text-yellow-500 transition-colors" />
                       </button>
