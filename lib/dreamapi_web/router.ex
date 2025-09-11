@@ -20,6 +20,7 @@ defmodule DreamapiWeb.Router do
     live "/", HomeLive
     live "/playground", ImageLive
     live "/models", ModelsLive
+    live "/models/ranking", ModelsRankingLive
     live "/models/:id", ModelPlaygroundLive
   end
 

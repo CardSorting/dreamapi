@@ -11,7 +11,8 @@ defmodule DreamapiWeb.ModelsLive do
      assign(socket,
        models: models,
        filtered_models: models,
-       query: ""
+       query: "",
+       sort_by: "ranking"
      )}
   end
 
@@ -25,7 +26,15 @@ defmodule DreamapiWeb.ModelsLive do
           String.contains?(String.downcase(m.provider), q)
       end)
 
-    {:noreply, assign(socket, query: q, filtered_models: filtered)}
+    sorted_models = apply_sorting(filtered, socket.assigns.sort_by)
+
+    {:noreply, assign(socket, query: q, filtered_models: sorted_models)}
+  end
+
+  @impl true
+  def handle_event("sort", %{"sort_by" => sort_by}, socket) do
+    sorted_models = apply_sorting(socket.assigns.filtered_models, sort_by)
+    {:noreply, assign(socket, sort_by: sort_by, filtered_models: sorted_models)}
   end
 
   @impl true
@@ -48,6 +57,24 @@ defmodule DreamapiWeb.ModelsLive do
     {:noreply, put_flash(socket, :info, "Model bookmarked! 🔖")}
   end
 
+  # Helper function to apply sorting based on the sort_by parameter
+  defp apply_sorting(models, sort_by) do
+    model_ids = Enum.map(models, fn model -> model.id end)
+    
+    case sort_by do
+      "ranking" -> Models.list_models_by_ranking() |> Enum.filter(fn model -> model.id in model_ids end)
+      "usage" -> Models.list_models_by_usage() |> Enum.filter(fn model -> model.id in model_ids end)
+      "rating" -> Models.list_models_by_rating() |> Enum.filter(fn model -> model.id in model_ids end)
+      "popularity" -> Models.list_models_by_popularity() |> Enum.filter(fn model -> model.id in model_ids end)
+      _ -> models
+    end
+  end
+
+  # Helper function to format numbers with K/M suffixes
+  defp format_number(num) when num >= 1_000_000, do: "#{Float.round(num / 1_000_000, 1)}M"
+  defp format_number(num) when num >= 1_000, do: "#{Float.round(num / 1_000, 1)}k"
+  defp format_number(num), do: "#{num}"
+
   @impl true
   def render(assigns) do
     ~H"""
@@ -64,6 +91,14 @@ defmodule DreamapiWeb.ModelsLive do
           <div class="hidden md:flex items-center gap-6">
             <a href="/#features" class="text-base-content/70 hover:text-base-content transition-colors relative group">
               Features
+              <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-yellow-500 to-amber-500 group-hover:w-full transition-all duration-300"></span>
+            </a>
+            <a href="/models" class="text-yellow-600 font-semibold transition-colors relative group">
+              Models
+              <span class="absolute -bottom-1 left-0 w-full h-0.5 bg-gradient-to-r from-yellow-500 to-amber-500"></span>
+            </a>
+            <a href="/models/ranking" class="text-base-content/70 hover:text-base-content transition-colors relative group">
+              Rankings
               <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-yellow-500 to-amber-500 group-hover:w-full transition-all duration-300"></span>
             </a>
             <a href="/#docs" class="text-base-content/70 hover:text-base-content transition-colors relative group">
@@ -92,6 +127,8 @@ defmodule DreamapiWeb.ModelsLive do
         <div id="mobile-menu" class="hidden md:hidden mt-4 pb-4 border-t border-base-300">
           <div class="flex flex-col gap-4 pt-4">
             <a href="/#features" class="text-base-content/70 hover:text-base-content transition-colors py-2">Features</a>
+            <a href="/models" class="text-yellow-600 font-semibold py-2">Models</a>
+            <a href="/models/ranking" class="text-base-content/70 hover:text-base-content transition-colors py-2">Rankings</a>
             <a href="/#docs" class="text-base-content/70 hover:text-base-content transition-colors py-2">Documentation</a>
             <a href="/#pricing" class="text-base-content/70 hover:text-base-content transition-colors py-2">Pricing</a>
             <div class="flex flex-col gap-3 pt-2">
@@ -136,6 +173,18 @@ defmodule DreamapiWeb.ModelsLive do
               <div class="text-2xl font-bold text-amber-600">{length(@filtered_models)}</div>
               <div class="text-sm text-base-content/60">Showing</div>
             </div>
+            <div class="text-center">
+              <div class="text-2xl font-bold text-green-600">
+                {format_number(Enum.sum(Enum.map(@models, & &1.usage_count)))}
+              </div>
+              <div class="text-sm text-base-content/60">Total Usage</div>
+            </div>
+            <div class="text-center">
+              <div class="text-2xl font-bold text-blue-600">
+                {Float.round(Enum.sum(Enum.map(@models, & &1.rating)) / length(@models), 1)}
+              </div>
+              <div class="text-sm text-base-content/60">Avg Rating</div>
+            </div>
           </div>
         </div>
       </div>
@@ -175,42 +224,95 @@ defmodule DreamapiWeb.ModelsLive do
               </div>
             </form>
             
-            <!-- Quick Filters -->
-            <div class="flex items-center gap-2">
-              <span class="text-sm text-base-content/60 mr-2">Quick filters:</span>
-              <button 
-                phx-click="search" 
-                phx-value-q=""
-                class={[
-                  "px-3 py-1.5 text-xs rounded-lg transition-colors",
-                  if(@query == "", do: "bg-yellow-500 text-white", else: "bg-base-200 hover:bg-base-300")
-                ]}
-              >
-                All
-              </button>
-              <button 
-                phx-click="search" 
-                phx-value-q="openai"
-                class={[
-                  "px-3 py-1.5 text-xs rounded-lg transition-colors",
-                  if(@query == "openai", do: "bg-yellow-500 text-white", else: "bg-base-200 hover:bg-base-300")
-                ]}
-              >
-                OpenAI
-              </button>
-              <button 
-                phx-click="search" 
-                phx-value-q="stability"
-                class={[
-                  "px-3 py-1.5 text-xs rounded-lg transition-colors",
-                  if(@query == "stability", do: "bg-yellow-500 text-white", else: "bg-base-200 hover:bg-base-300")
-                ]}
-              >
-                Stability
-              </button>
+            <!-- Quick Filters and Sort -->
+            <div class="flex flex-col lg:flex-row lg:items-center gap-4">
+              <!-- Quick Filters -->
+              <div class="flex items-center gap-2">
+                <span class="text-sm text-base-content/60 mr-2">Quick filters:</span>
+                <button 
+                  phx-click="search" 
+                  phx-value-q=""
+                  class={[
+                    "px-3 py-1.5 text-xs rounded-lg transition-colors",
+                    if(@query == "", do: "bg-yellow-500 text-white", else: "bg-base-200 hover:bg-base-300")
+                  ]}
+                >
+                  All
+                </button>
+                <button 
+                  phx-click="search" 
+                  phx-value-q="openai"
+                  class={[
+                    "px-3 py-1.5 text-xs rounded-lg transition-colors",
+                    if(@query == "openai", do: "bg-yellow-500 text-white", else: "bg-base-200 hover:bg-base-300")
+                  ]}
+                >
+                  OpenAI
+                </button>
+                <button 
+                  phx-click="search" 
+                  phx-value-q="stability"
+                  class={[
+                    "px-3 py-1.5 text-xs rounded-lg transition-colors",
+                    if(@query == "stability", do: "bg-yellow-500 text-white", else: "bg-base-200 hover:bg-base-300")
+                  ]}
+                >
+                  Stability
+                </button>
+              </div>
+              
+              <!-- Sort Options -->
+              <div class="flex items-center gap-2">
+                <span class="text-sm text-base-content/60 mr-2">Sort by:</span>
+                <button 
+                  phx-click="sort" 
+                  phx-value-sort_by="ranking"
+                  class={[
+                    "px-3 py-1.5 text-xs rounded-lg transition-colors flex items-center gap-1",
+                    if(@sort_by == "ranking", do: "bg-yellow-500 text-white", else: "bg-base-200 hover:bg-base-300")
+                  ]}
+                >
+                  <.icon name="hero-trophy" class="size-3" />
+                  Ranking
+                </button>
+                <button 
+                  phx-click="sort" 
+                  phx-value-sort_by="usage"
+                  class={[
+                    "px-3 py-1.5 text-xs rounded-lg transition-colors flex items-center gap-1",
+                    if(@sort_by == "usage", do: "bg-yellow-500 text-white", else: "bg-base-200 hover:bg-base-300")
+                  ]}
+                >
+                  <.icon name="hero-chart-bar" class="size-3" />
+                  Usage
+                </button>
+                <button 
+                  phx-click="sort" 
+                  phx-value-sort_by="rating"
+                  class={[
+                    "px-3 py-1.5 text-xs rounded-lg transition-colors flex items-center gap-1",
+                    if(@sort_by == "rating", do: "bg-yellow-500 text-white", else: "bg-base-200 hover:bg-base-300")
+                  ]}
+                >
+                  <.icon name="hero-star" class="size-3" />
+                  Rating
+                </button>
+                <button 
+                  phx-click="sort" 
+                  phx-value-sort_by="popularity"
+                  class={[
+                    "px-3 py-1.5 text-xs rounded-lg transition-colors flex items-center gap-1",
+                    if(@sort_by == "popularity", do: "bg-yellow-500 text-white", else: "bg-base-200 hover:bg-base-300")
+                  ]}
+                >
+                  <.icon name="hero-heart" class="size-3" />
+                  Popularity
+                </button>
+              </div>
             </div>
           </div>
         </div>
+
 
         <!-- Models Grid -->
         <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
@@ -272,13 +374,6 @@ defmodule DreamapiWeb.ModelsLive do
                 <div class="absolute inset-0 bg-gradient-to-t from-base-200/90 via-base-200/20 to-transparent"></div>
                 <div class="absolute inset-0 bg-gradient-to-br from-yellow-400/5 via-transparent to-amber-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
                 
-                <!-- Provider Badge -->
-                <div class="absolute top-3 left-3">
-                  <div class="px-2 py-1 rounded-lg bg-base-100/90 backdrop-blur-sm text-xs font-semibold text-base-content/80">
-                    {m.provider}
-                  </div>
-                </div>
-                
                 <!-- Action Buttons -->
                 <div class="absolute top-4 right-4 flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-y-2 group-hover:translate-y-0">
                   <!-- Like Button -->
@@ -313,36 +408,49 @@ defmodule DreamapiWeb.ModelsLive do
                   <h3 class="font-black text-xl group-hover:text-yellow-600 dark:group-hover:text-yellow-400 transition-colors duration-300 mb-2 leading-tight">
                     {m.name}
                   </h3>
-                  <div class="flex items-center gap-2">
-                    <span class="px-2 py-1 rounded-full bg-gradient-to-r from-yellow-400/20 to-amber-500/20 text-xs font-semibold text-yellow-700 dark:text-yellow-300">
-                      {m.kind}
-                    </span>
-                    <div class="w-1 h-1 bg-base-content/30 rounded-full"></div>
-                    <span class="text-xs text-base-content/50 font-medium">{m.provider}</span>
-                  </div>
+                  <p class="text-sm text-base-content/60 font-medium">
+                    {m.provider}
+                  </p>
                 </div>
                 
                 <!-- Model Details -->
                 <div class="flex-grow mb-5">
-                  <p class="text-sm text-base-content/70 leading-relaxed mb-4 group-hover:text-base-content/80 transition-colors duration-300">
-                    {m.notes}
-                  </p>
+                  <!-- Ranking Badge -->
+                  <div class="mb-3">
+                    <div class={[
+                      "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold",
+                      case Models.get_model_rank(m.id) do
+                        1 -> "bg-gradient-to-r from-yellow-400 to-amber-500 text-white"
+                        2 -> "bg-gradient-to-r from-gray-300 to-gray-400 text-white"
+                        3 -> "bg-gradient-to-r from-amber-600 to-orange-500 text-white"
+                        rank when rank <= 5 -> "bg-gradient-to-r from-blue-400 to-blue-500 text-white"
+                        _ -> "bg-base-200 text-base-content/70"
+                      end
+                    ]}>
+                      <.icon name="hero-trophy" class="size-3" />
+                      <span>#{Models.get_model_rank(m.id) || "N/A"}</span>
+                    </div>
+                  </div>
                   
                   <!-- Enhanced Engagement Stats -->
                   <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-4 text-xs text-base-content/50">
+                    <div class="flex items-center gap-3 text-xs text-base-content/50">
                       <div class="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-base-200/50 group-hover:bg-base-200 transition-colors duration-300">
                         <.icon name="hero-heart" class="size-3 text-red-500" />
-                        <span class="font-semibold">1.2k</span>
+                        <span class="font-semibold">{format_number(m.likes)}</span>
                       </div>
                       <div class="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-base-200/50 group-hover:bg-base-200 transition-colors duration-300">
-                        <.icon name="hero-eye" class="size-3 text-blue-500" />
-                        <span class="font-semibold">5.4k</span>
+                        <.icon name="hero-bookmark" class="size-3 text-blue-500" />
+                        <span class="font-semibold">{format_number(m.bookmarks)}</span>
+                      </div>
+                      <div class="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-base-200/50 group-hover:bg-base-200 transition-colors duration-300">
+                        <.icon name="hero-chart-bar" class="size-3 text-green-500" />
+                        <span class="font-semibold">{format_number(m.usage_count)}</span>
                       </div>
                     </div>
                     <div class="flex items-center gap-1 px-2 py-1 rounded-lg bg-gradient-to-r from-yellow-400/20 to-amber-500/20">
                       <.icon name="hero-star" class="size-3 text-yellow-500" />
-                      <span class="text-xs font-bold text-yellow-700 dark:text-yellow-300">4.8</span>
+                      <span class="text-xs font-bold text-yellow-700 dark:text-yellow-300">{m.rating}</span>
                     </div>
                   </div>
                 </div>
@@ -416,6 +524,7 @@ defmodule DreamapiWeb.ModelsLive do
             <ul class="space-y-2 text-base-content/70">
               <li><a href="/#features" class="hover:text-base-content transition-colors">Features</a></li>
               <li><a href="/models" class="hover:text-base-content transition-colors">Models</a></li>
+              <li><a href="/models/ranking" class="hover:text-base-content transition-colors">Rankings</a></li>
               <li><a href="/playground" class="hover:text-base-content transition-colors">Playground</a></li>
               <li><a href="/#pricing" class="hover:text-base-content transition-colors">Pricing</a></li>
             </ul>

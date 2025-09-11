@@ -36,6 +36,14 @@ defmodule DreamapiWeb.HomeLive do
               Features
               <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-yellow-500 to-amber-500 group-hover:w-full transition-all duration-300"></span>
             </a>
+            <a href="/models" class="text-base-content/70 hover:text-base-content transition-colors relative group">
+              Models
+              <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-yellow-500 to-amber-500 group-hover:w-full transition-all duration-300"></span>
+            </a>
+            <a href="/models/ranking" class="text-base-content/70 hover:text-base-content transition-colors relative group">
+              Rankings
+              <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-yellow-500 to-amber-500 group-hover:w-full transition-all duration-300"></span>
+            </a>
             <a href="#docs" class="text-base-content/70 hover:text-base-content transition-colors relative group">
               Documentation
               <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-yellow-500 to-amber-500 group-hover:w-full transition-all duration-300"></span>
@@ -62,6 +70,8 @@ defmodule DreamapiWeb.HomeLive do
         <div id="mobile-menu" class="hidden md:hidden mt-4 pb-4 border-t border-base-300">
           <div class="flex flex-col gap-4 pt-4">
             <a href="#features" class="text-base-content/70 hover:text-base-content transition-colors py-2">Features</a>
+            <a href="/models" class="text-base-content/70 hover:text-base-content transition-colors py-2">Models</a>
+            <a href="/models/ranking" class="text-base-content/70 hover:text-base-content transition-colors py-2">Rankings</a>
             <a href="#docs" class="text-base-content/70 hover:text-base-content transition-colors py-2">Documentation</a>
             <a href="#pricing" class="text-base-content/70 hover:text-base-content transition-colors py-2">Pricing</a>
             <div class="flex flex-col gap-3 pt-2">
