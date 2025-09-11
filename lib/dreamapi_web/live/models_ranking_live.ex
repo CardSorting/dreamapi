@@ -63,6 +63,9 @@ defmodule DreamapiWeb.ModelsRankingLive do
     
     case sort_by do
       "ranking" -> Models.list_models_by_ranking() |> Enum.filter(fn model -> model.id in model_ids end)
+      "weekly_usage" -> Models.list_models_by_weekly_usage() |> Enum.filter(fn model -> model.id in model_ids end)
+      "retention" -> Models.list_models_by_retention() |> Enum.filter(fn model -> model.id in model_ids end)
+      "trending" -> Models.get_trending_models() |> Enum.filter(fn model -> model.id in model_ids end)
       "usage" -> Models.list_models_by_usage() |> Enum.filter(fn model -> model.id in model_ids end)
       "rating" -> Models.list_models_by_rating() |> Enum.filter(fn model -> model.id in model_ids end)
       "popularity" -> Models.list_models_by_popularity() |> Enum.filter(fn model -> model.id in model_ids end)
@@ -275,40 +278,40 @@ defmodule DreamapiWeb.ModelsRankingLive do
                   ]}
                 >
                   <.icon name="hero-trophy" class="size-3" />
-                  Ranking
+                  Overall
                 </button>
                 <button 
                   phx-click="sort" 
-                  phx-value-sort_by="usage"
+                  phx-value-sort_by="weekly_usage"
                   class={[
                     "px-3 py-1.5 text-xs rounded-lg transition-colors flex items-center gap-1",
-                    if(@sort_by == "usage", do: "bg-yellow-500 text-white", else: "bg-base-200 hover:bg-base-300")
+                    if(@sort_by == "weekly_usage", do: "bg-yellow-500 text-white", else: "bg-base-200 hover:bg-base-300")
                   ]}
                 >
                   <.icon name="hero-chart-bar" class="size-3" />
-                  Usage
+                  This Week
                 </button>
                 <button 
                   phx-click="sort" 
-                  phx-value-sort_by="rating"
+                  phx-value-sort_by="retention"
                   class={[
                     "px-3 py-1.5 text-xs rounded-lg transition-colors flex items-center gap-1",
-                    if(@sort_by == "rating", do: "bg-yellow-500 text-white", else: "bg-base-200 hover:bg-base-300")
+                    if(@sort_by == "retention", do: "bg-yellow-500 text-white", else: "bg-base-200 hover:bg-base-300")
                   ]}
                 >
-                  <.icon name="hero-star" class="size-3" />
-                  Rating
+                  <.icon name="hero-arrow-trending-up" class="size-3" />
+                  Retention
                 </button>
                 <button 
                   phx-click="sort" 
-                  phx-value-sort_by="popularity"
+                  phx-value-sort_by="trending"
                   class={[
                     "px-3 py-1.5 text-xs rounded-lg transition-colors flex items-center gap-1",
-                    if(@sort_by == "popularity", do: "bg-yellow-500 text-white", else: "bg-base-200 hover:bg-base-300")
+                    if(@sort_by == "trending", do: "bg-yellow-500 text-white", else: "bg-base-200 hover:bg-base-300")
                   ]}
                 >
-                  <.icon name="hero-heart" class="size-3" />
-                  Popularity
+                  <.icon name="hero-fire" class="size-3" />
+                  Trending
                 </button>
               </div>
             </div>
@@ -381,11 +384,31 @@ defmodule DreamapiWeb.ModelsRankingLive do
         <!-- Rankings Table -->
         <div class="bg-base-200 rounded-2xl overflow-hidden shadow-lg">
           <div class="p-6 border-b border-base-content/10">
-            <h2 class="text-xl font-bold text-base-content flex items-center gap-2">
-              <.icon name="hero-trophy" class="size-5 text-yellow-500" />
-              Model Rankings
-            </h2>
-            <p class="text-sm text-base-content/60 mt-1">Ranked by composite score based on usage, ratings, and popularity</p>
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+              <div>
+                <h2 class="text-xl font-bold text-base-content flex items-center gap-2">
+                  <.icon name="hero-trophy" class="size-5 text-yellow-500" />
+                  Model Rankings
+                </h2>
+                <p class="text-sm text-base-content/60 mt-1">Ranked by usage data, user retention, and engagement metrics</p>
+              </div>
+              
+              <!-- Ranking Methodology -->
+              <div class="flex items-center gap-4 text-xs text-base-content/60">
+                <div class="flex items-center gap-1">
+                  <div class="w-2 h-2 bg-green-500 rounded-full"></div>
+                  <span>Rising</span>
+                </div>
+                <div class="flex items-center gap-1">
+                  <div class="w-2 h-2 bg-gray-400 rounded-full"></div>
+                  <span>Stable</span>
+                </div>
+                <div class="flex items-center gap-1">
+                  <div class="w-2 h-2 bg-red-500 rounded-full"></div>
+                  <span>Falling</span>
+                </div>
+              </div>
+            </div>
           </div>
           
           <div class="overflow-x-auto">
@@ -404,17 +427,33 @@ defmodule DreamapiWeb.ModelsRankingLive do
               <tbody class="divide-y divide-base-content/10">
                 <tr :for={{model, index} <- Enum.with_index(@filtered_models, 1)} class="hover:bg-base-200/50 transition-colors">
                   <td class="px-6 py-4 whitespace-nowrap">
-                    <div class={[
-                      "flex items-center justify-center w-8 h-8 rounded-full text-sm font-bold",
-                      case index do
-                        1 -> "bg-gradient-to-r from-yellow-400 to-amber-500 text-white"
-                        2 -> "bg-gradient-to-r from-gray-300 to-gray-400 text-white"
-                        3 -> "bg-gradient-to-r from-amber-600 to-orange-500 text-white"
-                        rank when rank <= 5 -> "bg-gradient-to-r from-blue-400 to-blue-500 text-white"
-                        _ -> "bg-base-300 text-base-content/70"
-                      end
-                    ]}>
-                      #{index}
+                    <div class="flex items-center gap-2">
+                      <div class={[
+                        "flex items-center justify-center w-8 h-8 rounded-full text-sm font-bold",
+                        case index do
+                          1 -> "bg-gradient-to-r from-yellow-400 to-amber-500 text-white"
+                          2 -> "bg-gradient-to-r from-gray-300 to-gray-400 text-white"
+                          3 -> "bg-gradient-to-r from-amber-600 to-orange-500 text-white"
+                          rank when rank <= 5 -> "bg-gradient-to-r from-blue-400 to-blue-500 text-white"
+                          _ -> "bg-base-300 text-base-content/70"
+                        end
+                      ]}>
+                        #{index}
+                      </div>
+                      <!-- Trend indicator -->
+                      <div class={[
+                        "w-2 h-2 rounded-full",
+                        case model.usage_trend do
+                          :rising -> "bg-green-500"
+                          :falling -> "bg-red-500"
+                          :stable -> "bg-gray-400"
+                        end
+                      ]} title={case model.usage_trend do
+                        :rising -> "Usage rising"
+                        :falling -> "Usage falling"
+                        :stable -> "Usage stable"
+                      end}>
+                      </div>
                     </div>
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap">
@@ -429,12 +468,18 @@ defmodule DreamapiWeb.ModelsRankingLive do
                     <div class="text-sm text-base-content">{model.provider}</div>
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap">
-                    <div class="text-sm font-semibold text-base-content">{format_number(model.usage_count)}</div>
+                    <div class="space-y-1">
+                      <div class="text-sm font-semibold text-base-content">{format_number(model.usage_count)}</div>
+                      <div class="text-xs text-base-content/60">This week: {format_number(model.weekly_usage)}</div>
+                    </div>
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap">
-                    <div class="flex items-center gap-1">
-                      <.icon name="hero-star" class="size-4 text-yellow-500" />
-                      <span class="text-sm font-semibold text-base-content">{model.rating}</span>
+                    <div class="space-y-1">
+                      <div class="flex items-center gap-1">
+                        <.icon name="hero-star" class="size-4 text-yellow-500" />
+                        <span class="text-sm font-semibold text-base-content">{model.rating}</span>
+                      </div>
+                      <div class="text-xs text-base-content/60">{Float.round(model.user_retention * 100, 0)}% retention</div>
                     </div>
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap">

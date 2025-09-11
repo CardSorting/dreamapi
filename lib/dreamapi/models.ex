@@ -15,7 +15,14 @@ defmodule Dreamapi.Models do
       likes: 0,
       bookmarks: 0,
       rating: 0.0,
-      last_used: nil
+      last_used: nil,
+      # Usage-based metrics only
+      weekly_usage: 0,  # usage in last 7 days
+      monthly_usage: 0,  # usage in last 30 days
+      usage_trend: :stable,  # :rising, :falling, :stable
+      avg_daily_usage: 0,  # average daily usage
+      peak_usage_hour: nil,  # hour of day with most usage
+      user_retention: 0.0  # percentage of users who use it again
     ]
   end
 
@@ -32,7 +39,13 @@ defmodule Dreamapi.Models do
         likes: 892,
         bookmarks: 234,
         rating: 4.8,
-        last_used: ~U[2024-01-15 14:30:00Z]
+        last_used: ~U[2024-01-15 14:30:00Z],
+        weekly_usage: 2840,
+        monthly_usage: 11200,
+        usage_trend: :rising,
+        avg_daily_usage: 420,
+        peak_usage_hour: 14,
+        user_retention: 0.78
       },
       %Model{
         id: "flux-schnell", 
@@ -44,7 +57,13 @@ defmodule Dreamapi.Models do
         likes: 756,
         bookmarks: 198,
         rating: 4.6,
-        last_used: ~U[2024-01-15 13:45:00Z]
+        last_used: ~U[2024-01-15 13:45:00Z],
+        weekly_usage: 2150,
+        monthly_usage: 8900,
+        usage_trend: :rising,
+        avg_daily_usage: 350,
+        peak_usage_hour: 16,
+        user_retention: 0.72
       },
       %Model{
         id: "sdxl-1.0", 
@@ -56,7 +75,13 @@ defmodule Dreamapi.Models do
         likes: 634,
         bookmarks: 156,
         rating: 4.4,
-        last_used: ~U[2024-01-15 12:20:00Z]
+        last_used: ~U[2024-01-15 12:20:00Z],
+        weekly_usage: 1650,
+        monthly_usage: 6800,
+        usage_trend: :stable,
+        avg_daily_usage: 280,
+        peak_usage_hour: 15,
+        user_retention: 0.68
       },
       %Model{
         id: "gpt-image-1", 
@@ -68,7 +93,13 @@ defmodule Dreamapi.Models do
         likes: 423,
         bookmarks: 112,
         rating: 4.2,
-        last_used: ~U[2024-01-15 11:15:00Z]
+        last_used: ~U[2024-01-15 11:15:00Z],
+        weekly_usage: 1280,
+        monthly_usage: 5200,
+        usage_trend: :falling,
+        avg_daily_usage: 210,
+        peak_usage_hour: 13,
+        user_retention: 0.65
       },
       %Model{
         id: "playground-v2.5", 
@@ -80,7 +111,13 @@ defmodule Dreamapi.Models do
         likes: 298,
         bookmarks: 87,
         rating: 4.0,
-        last_used: ~U[2024-01-15 10:30:00Z]
+        last_used: ~U[2024-01-15 10:30:00Z],
+        weekly_usage: 920,
+        monthly_usage: 3800,
+        usage_trend: :stable,
+        avg_daily_usage: 150,
+        peak_usage_hour: 17,
+        user_retention: 0.58
       },
       %Model{
         id: "kandinsky-2.2", 
@@ -92,7 +129,13 @@ defmodule Dreamapi.Models do
         likes: 187,
         bookmarks: 54,
         rating: 3.8,
-        last_used: ~U[2024-01-15 09:45:00Z]
+        last_used: ~U[2024-01-15 09:45:00Z],
+        weekly_usage: 540,
+        monthly_usage: 2200,
+        usage_trend: :falling,
+        avg_daily_usage: 90,
+        peak_usage_hour: 12,
+        user_retention: 0.45
       }
     ]
   end
@@ -103,18 +146,25 @@ defmodule Dreamapi.Models do
   end
 
   @doc """
-  Calculate a composite ranking score for a model based on multiple metrics.
+  Calculate a composite ranking score for a model based on usage metrics.
   Higher score means better ranking.
   """
   @spec calculate_ranking_score(Model.t()) :: float()
   def calculate_ranking_score(model) do
-    # Weighted scoring system
-    usage_score = model.usage_count * 0.4
-    likes_score = model.likes * 0.3
-    bookmarks_score = model.bookmarks * 0.2
-    rating_score = model.rating * 100 * 0.1
+    # Usage-focused scoring system
+    total_usage_score = model.usage_count * 0.4
+    weekly_usage_score = model.weekly_usage * 0.3
+    retention_score = model.user_retention * 1000 * 0.2
+    engagement_score = (model.likes + model.bookmarks) * 0.1
     
-    usage_score + likes_score + bookmarks_score + rating_score
+    # Trend bonus/penalty
+    trend_multiplier = case model.usage_trend do
+      :rising -> 1.1
+      :falling -> 0.9
+      :stable -> 1.0
+    end
+    
+    (total_usage_score + weekly_usage_score + retention_score + engagement_score) * trend_multiplier
   end
 
   @doc """
@@ -151,6 +201,34 @@ defmodule Dreamapi.Models do
   def list_models_by_popularity do
     list_models()
     |> Enum.sort_by(&(&1.likes + &1.bookmarks), :desc)
+  end
+
+  @doc """
+  Get models sorted by weekly usage (highest first).
+  """
+  @spec list_models_by_weekly_usage() :: [Model.t()]
+  def list_models_by_weekly_usage do
+    list_models()
+    |> Enum.sort_by(& &1.weekly_usage, :desc)
+  end
+
+  @doc """
+  Get models sorted by user retention (highest first).
+  """
+  @spec list_models_by_retention() :: [Model.t()]
+  def list_models_by_retention do
+    list_models()
+    |> Enum.sort_by(& &1.user_retention, :desc)
+  end
+
+  @doc """
+  Get trending models (rising usage trend).
+  """
+  @spec get_trending_models() :: [Model.t()]
+  def get_trending_models do
+    list_models()
+    |> Enum.filter(&(&1.usage_trend == :rising))
+    |> Enum.sort_by(& &1.weekly_usage, :desc)
   end
 
   @doc """
