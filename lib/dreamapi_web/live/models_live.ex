@@ -1,0 +1,446 @@
+defmodule DreamapiWeb.ModelsLive do
+  use DreamapiWeb, :live_view
+
+  alias Dreamapi.Models
+
+  @impl true
+  def mount(_params, _session, socket) do
+    models = Models.list_models()
+
+    {:ok,
+     assign(socket,
+       models: models,
+       filtered_models: models,
+       query: ""
+     )}
+  end
+
+  @impl true
+  def handle_event("search", %{"q" => q}, socket) do
+    q = String.downcase(String.trim(q || ""))
+
+    filtered =
+      Enum.filter(socket.assigns.models, fn m ->
+        String.contains?(String.downcase(m.name), q) or
+          String.contains?(String.downcase(m.provider), q)
+      end)
+
+    {:noreply, assign(socket, query: q, filtered_models: filtered)}
+  end
+
+  @impl true
+  def handle_event("like_model", %{"model_id" => model_id}, socket) do
+    # Placeholder function for liking a model
+    # In a real app, this would update the database and return updated counts
+    IO.puts("User liked model: #{model_id}")
+    
+    # For now, just show a flash message
+    {:noreply, put_flash(socket, :info, "Model liked! ❤️")}
+  end
+
+  @impl true
+  def handle_event("bookmark_model", %{"model_id" => model_id}, socket) do
+    # Placeholder function for bookmarking a model
+    # In a real app, this would update the user's bookmarks in the database
+    IO.puts("User bookmarked model: #{model_id}")
+    
+    # For now, just show a flash message
+    {:noreply, put_flash(socket, :info, "Model bookmarked! 🔖")}
+  end
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <!-- Navigation -->
+    <nav class="sticky top-0 z-50 bg-base-100/80 backdrop-blur-custom border-b border-base-300">
+      <div class="mx-auto max-w-7xl px-6 py-4">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <span class="inline-flex items-center justify-center size-8 rounded-full bg-gradient-to-r from-yellow-400 to-amber-500 text-white text-sm font-bold animate-float">🐝</span>
+            <span class="text-xl font-bold bg-gradient-to-r from-yellow-500 to-amber-500 bg-clip-text text-transparent">Dream Bees Art</span>
+          </div>
+          
+          <!-- Desktop Navigation -->
+          <div class="hidden md:flex items-center gap-6">
+            <a href="/#features" class="text-base-content/70 hover:text-base-content transition-colors relative group">
+              Features
+              <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-yellow-500 to-amber-500 group-hover:w-full transition-all duration-300"></span>
+            </a>
+            <a href="/#docs" class="text-base-content/70 hover:text-base-content transition-colors relative group">
+              Documentation
+              <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-yellow-500 to-amber-500 group-hover:w-full transition-all duration-300"></span>
+            </a>
+            <a href="/#pricing" class="text-base-content/70 hover:text-base-content transition-colors relative group">
+              Pricing
+              <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-yellow-500 to-amber-500 group-hover:w-full transition-all duration-300"></span>
+            </a>
+          </div>
+          
+          <!-- Desktop CTA Buttons -->
+          <div class="hidden md:flex items-center gap-3">
+            <.button navigate={~p"/playground"} class="btn-enhanced h-10 px-4 flex items-center justify-center">Playground</.button>
+            <a href="/" class="btn btn-primary btn-enhanced h-10 px-4 flex items-center justify-center">Home</a>
+          </div>
+          
+          <!-- Mobile Menu Button -->
+          <button class="md:hidden p-2 rounded-lg hover:bg-base-200 transition-colors" phx-click={JS.toggle(to: "#mobile-menu")}>
+            <.icon name="hero-bars-3" class="size-6" />
+          </button>
+        </div>
+        
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden mt-4 pb-4 border-t border-base-300">
+          <div class="flex flex-col gap-4 pt-4">
+            <a href="/#features" class="text-base-content/70 hover:text-base-content transition-colors py-2">Features</a>
+            <a href="/#docs" class="text-base-content/70 hover:text-base-content transition-colors py-2">Documentation</a>
+            <a href="/#pricing" class="text-base-content/70 hover:text-base-content transition-colors py-2">Pricing</a>
+            <div class="flex flex-col gap-3 pt-2">
+              <.button navigate={~p"/playground"} class="btn-enhanced h-12 flex items-center justify-center">Playground</.button>
+              <a href="/" class="btn btn-primary btn-enhanced h-12 flex items-center justify-center">Home</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Compact Header Section -->
+    <section class="bg-gradient-to-br from-base-100 to-base-200 border-b border-base-300">
+      <div class="mx-auto max-w-7xl px-6 py-12">
+        <!-- Breadcrumb -->
+        <div class="flex items-center gap-2 mb-6 text-sm text-base-content/60">
+          <a href="/" class="hover:text-base-content transition-colors">Home</a>
+          <span>/</span>
+          <span class="text-base-content">Models</span>
+        </div>
+        
+        <!-- Page Header -->
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+          <div>
+            <h1 class="text-4xl lg:text-5xl font-black mb-3">
+              <span class="bg-gradient-to-r from-yellow-500 via-amber-500 to-orange-500 bg-clip-text text-transparent">
+                AI Models
+              </span>
+            </h1>
+            <p class="text-lg text-base-content/70 max-w-2xl">
+              Choose from our curated collection of AI image generation models. Each one optimized for different creative needs.
+            </p>
+          </div>
+          
+          <!-- Stats -->
+          <div class="flex items-center gap-6">
+            <div class="text-center">
+              <div class="text-2xl font-bold text-yellow-600">{length(@models)}</div>
+              <div class="text-sm text-base-content/60">Total Models</div>
+            </div>
+            <div class="text-center">
+              <div class="text-2xl font-bold text-amber-600">{length(@filtered_models)}</div>
+              <div class="text-sm text-base-content/60">Showing</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Models Section -->
+    <section class="py-12 bg-base-100">
+      <!-- Background Elements -->
+      <div class="absolute top-0 left-0 w-full h-full">
+        <div class="absolute top-20 left-1/4 w-64 h-64 bg-gradient-to-br from-yellow-400/5 to-amber-500/5 rounded-full blur-3xl"></div>
+        <div class="absolute bottom-20 right-1/4 w-80 h-80 bg-gradient-to-br from-blue-400/5 to-purple-500/5 rounded-full blur-3xl"></div>
+        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-gradient-to-br from-green-400/3 to-emerald-500/3 rounded-full blur-3xl"></div>
+      </div>
+      
+      <div class="relative mx-auto max-w-7xl px-6">
+        <!-- Search and Filter Section -->
+        <div class="mb-8">
+          <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-6">
+            <!-- Search -->
+            <form phx-change="search" class="flex-1 max-w-md">
+              <div class="relative">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                  <.icon name="hero-magnifying-glass" class="size-4 text-base-content/40" />
+                </div>
+                <input 
+                  type="text" 
+                  name="q" 
+                  value={@query}
+                  placeholder="Search models or providers..."
+                  class="w-full pl-10 pr-4 py-3 rounded-xl bg-base-200 border border-base-content/10 focus:border-yellow-500/50 focus:ring-2 focus:ring-yellow-500/20 transition-all duration-300 placeholder-base-content/40"
+                />
+                <div :if={@query != ""} class="absolute inset-y-0 right-0 pr-3 flex items-center">
+                  <button type="button" phx-click="search" phx-value-q="" class="text-base-content/40 hover:text-base-content transition-colors">
+                    <.icon name="hero-x-mark" class="size-4" />
+                  </button>
+                </div>
+              </div>
+            </form>
+            
+            <!-- Quick Filters -->
+            <div class="flex items-center gap-2">
+              <span class="text-sm text-base-content/60 mr-2">Quick filters:</span>
+              <button 
+                phx-click="search" 
+                phx-value-q=""
+                class={[
+                  "px-3 py-1.5 text-xs rounded-lg transition-colors",
+                  if(@query == "", do: "bg-yellow-500 text-white", else: "bg-base-200 hover:bg-base-300")
+                ]}
+              >
+                All
+              </button>
+              <button 
+                phx-click="search" 
+                phx-value-q="openai"
+                class={[
+                  "px-3 py-1.5 text-xs rounded-lg transition-colors",
+                  if(@query == "openai", do: "bg-yellow-500 text-white", else: "bg-base-200 hover:bg-base-300")
+                ]}
+              >
+                OpenAI
+              </button>
+              <button 
+                phx-click="search" 
+                phx-value-q="stability"
+                class={[
+                  "px-3 py-1.5 text-xs rounded-lg transition-colors",
+                  if(@query == "stability", do: "bg-yellow-500 text-white", else: "bg-base-200 hover:bg-base-300")
+                ]}
+              >
+                Stability
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Models Grid -->
+        <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div :for={m <- @filtered_models} class="group">
+            <!-- Enhanced Model Card with Image -->
+            <div class="relative rounded-2xl bg-gradient-to-br from-base-200 to-base-300 hover:from-base-300 hover:to-base-400 transition-all duration-500 hover:shadow-2xl hover:-translate-y-2 border border-base-content/5 h-full flex flex-col overflow-hidden cursor-pointer transform hover:scale-[1.02]">
+              <!-- Animated Background Pattern -->
+              <div class="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700">
+                <div class="absolute inset-0 bg-[url('data:image/svg+xml,%3Csvg%20width%3D%2260%22%20height%3D%2260%22%20viewBox%3D%220%200%2060%2060%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%3E%3Cg%20fill%3D%22none%22%20fill-rule%3D%22evenodd%22%3E%3Cg%20fill%3D%22%239C92AC%22%20fill-opacity%3D%220.03%22%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%2230%22%20r%3D%224%22/%3E%3C/g%3E%3C/g%3E%3C/svg%3E')] animate-pulse"></div>
+              </div>
+              
+              <!-- Hover Overlay with Gradient -->
+              <div class="absolute inset-0 rounded-2xl bg-gradient-to-br from-yellow-400/5 to-amber-500/5 opacity-0 group-hover:opacity-100 transition-all duration-500"></div>
+              <div class="absolute inset-0 rounded-2xl bg-gradient-to-t from-yellow-500/10 via-transparent to-amber-400/5 opacity-0 group-hover:opacity-100 transition-all duration-500"></div>
+              
+              <!-- Floating Elements -->
+              <div class="absolute -top-4 -right-4 w-8 h-8 bg-gradient-to-br from-yellow-400/20 to-amber-500/20 rounded-full opacity-0 group-hover:opacity-100 group-hover:animate-ping transition-all duration-500 delay-200"></div>
+              <div class="absolute -bottom-2 -left-2 w-6 h-6 bg-gradient-to-br from-amber-400/15 to-orange-500/15 rounded-full opacity-0 group-hover:opacity-100 group-hover:animate-pulse transition-all duration-500 delay-300"></div>
+              
+              <!-- Model Image Example -->
+              <div class="relative h-52 bg-gradient-to-br from-base-300 via-base-400 to-base-500 overflow-hidden">
+                <!-- Animated Background -->
+                <div class="absolute inset-0 bg-gradient-to-br from-yellow-400/10 via-amber-500/5 to-orange-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-700"></div>
+                
+                <!-- Placeholder/Example Image -->
+                <div class="absolute inset-0 flex items-center justify-center">
+                  <div class="text-7xl opacity-40 group-hover:opacity-60 group-hover:scale-110 transition-all duration-500">
+                    <%= case String.downcase(m.provider) do %>
+                      <% "openai" -> %>
+                        <div class="text-center">
+                          <div class="text-7xl mb-3 group-hover:animate-bounce">🎭</div>
+                          <div class="text-sm text-base-content/50 font-semibold group-hover:text-base-content/70 transition-colors duration-300">Artistic & Creative</div>
+                        </div>
+                      <% "stability" -> %>
+                        <div class="text-center">
+                          <div class="text-7xl mb-3 group-hover:animate-pulse">⚡</div>
+                          <div class="text-sm text-base-content/50 font-semibold group-hover:text-base-content/70 transition-colors duration-300">Fast & Reliable</div>
+                        </div>
+                      <% "black forest labs" -> %>
+                        <div class="text-center">
+                          <div class="text-7xl mb-3 group-hover:animate-pulse">🌲</div>
+                          <div class="text-sm text-base-content/50 font-semibold group-hover:text-base-content/70 transition-colors duration-300">Nature & Fantasy</div>
+                        </div>
+                      <% "playground ai" -> %>
+                        <div class="text-center">
+                          <div class="text-7xl mb-3 group-hover:animate-bounce">🎮</div>
+                          <div class="text-sm text-base-content/50 font-semibold group-hover:text-base-content/70 transition-colors duration-300">Playful & Fun</div>
+                        </div>
+                      <% _ -> %>
+                        <div class="text-center">
+                          <div class="text-7xl mb-3 group-hover:animate-spin">🎨</div>
+                          <div class="text-sm text-base-content/50 font-semibold group-hover:text-base-content/70 transition-colors duration-300">AI Generated</div>
+                        </div>
+                    <% end %>
+                  </div>
+                </div>
+                
+                <!-- Enhanced Gradient Overlay -->
+                <div class="absolute inset-0 bg-gradient-to-t from-base-200/90 via-base-200/20 to-transparent"></div>
+                <div class="absolute inset-0 bg-gradient-to-br from-yellow-400/5 via-transparent to-amber-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                
+                <!-- Provider Badge -->
+                <div class="absolute top-3 left-3">
+                  <div class="px-2 py-1 rounded-lg bg-base-100/90 backdrop-blur-sm text-xs font-semibold text-base-content/80">
+                    {m.provider}
+                  </div>
+                </div>
+                
+                <!-- Action Buttons -->
+                <div class="absolute top-4 right-4 flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-y-2 group-hover:translate-y-0">
+                  <!-- Like Button -->
+                  <button 
+                    phx-click="like_model" 
+                    phx-value-model_id={m.id}
+                    class="p-2.5 rounded-full bg-base-100/95 backdrop-blur-md hover:bg-base-100 transition-all duration-300 transform hover:scale-110 hover:shadow-lg group/btn"
+                    title="Like this model"
+                  >
+                    <.icon name="hero-heart" class="size-4 text-base-content/60 group-hover/btn:text-red-500 transition-all duration-300 group-hover/btn:scale-110" />
+                  </button>
+                  
+                  <!-- Bookmark Button -->
+                  <button 
+                    phx-click="bookmark_model" 
+                    phx-value-model_id={m.id}
+                    class="p-2.5 rounded-full bg-base-100/95 backdrop-blur-md hover:bg-base-100 transition-all duration-300 transform hover:scale-110 hover:shadow-lg group/btn"
+                    title="Bookmark this model"
+                  >
+                    <.icon name="hero-bookmark" class="size-4 text-base-content/60 group-hover/btn:text-yellow-500 transition-all duration-300 group-hover/btn:scale-110" />
+                  </button>
+                  
+                  <!-- Status Indicator -->
+                  <div class="w-2.5 h-2.5 bg-green-500 rounded-full animate-pulse shadow-lg"></div>
+                </div>
+              </div>
+              
+              <!-- Card Content -->
+              <div class="relative z-10 flex flex-col flex-grow p-6 pt-8">
+                <!-- Model Header -->
+                <div class="mb-5">
+                  <h3 class="font-black text-xl group-hover:text-yellow-600 dark:group-hover:text-yellow-400 transition-colors duration-300 mb-2 leading-tight">
+                    {m.name}
+                  </h3>
+                  <div class="flex items-center gap-2">
+                    <span class="px-2 py-1 rounded-full bg-gradient-to-r from-yellow-400/20 to-amber-500/20 text-xs font-semibold text-yellow-700 dark:text-yellow-300">
+                      {m.kind}
+                    </span>
+                    <div class="w-1 h-1 bg-base-content/30 rounded-full"></div>
+                    <span class="text-xs text-base-content/50 font-medium">{m.provider}</span>
+                  </div>
+                </div>
+                
+                <!-- Model Details -->
+                <div class="flex-grow mb-5">
+                  <p class="text-sm text-base-content/70 leading-relaxed mb-4 group-hover:text-base-content/80 transition-colors duration-300">
+                    {m.notes}
+                  </p>
+                  
+                  <!-- Enhanced Engagement Stats -->
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-4 text-xs text-base-content/50">
+                      <div class="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-base-200/50 group-hover:bg-base-200 transition-colors duration-300">
+                        <.icon name="hero-heart" class="size-3 text-red-500" />
+                        <span class="font-semibold">1.2k</span>
+                      </div>
+                      <div class="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-base-200/50 group-hover:bg-base-200 transition-colors duration-300">
+                        <.icon name="hero-eye" class="size-3 text-blue-500" />
+                        <span class="font-semibold">5.4k</span>
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-1 px-2 py-1 rounded-lg bg-gradient-to-r from-yellow-400/20 to-amber-500/20">
+                      <.icon name="hero-star" class="size-3 text-yellow-500" />
+                      <span class="text-xs font-bold text-yellow-700 dark:text-yellow-300">4.8</span>
+                    </div>
+                  </div>
+                </div>
+                
+                <!-- Horizontal Separator -->
+                <div class="mt-auto mb-4">
+                  <div class="relative">
+                    <div class="absolute inset-0 flex items-center">
+                      <div class="w-full border-t border-base-content/10"></div>
+                    </div>
+                    <div class="relative flex justify-center">
+                      <div class="px-3 py-1 bg-base-200 rounded-full">
+                        <div class="w-2 h-2 bg-gradient-to-r from-yellow-400 to-amber-500 rounded-full animate-pulse"></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                
+                <!-- Enhanced CTA Button -->
+                <div>
+                  <.button 
+                    navigate={~p"/models/#{m.id}"} 
+                    variant="primary" 
+                    class="w-full py-4 rounded-xl text-sm font-bold hover:scale-105 transition-all duration-300 shadow-lg hover:shadow-xl group-hover:shadow-yellow-500/25"
+                  >
+                    <span class="flex items-center justify-center gap-2">
+                      Start Dreaming
+                      <.icon name="hero-arrow-right" class="size-4 group-hover:translate-x-1 transition-transform duration-300" />
+                    </span>
+                  </.button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Empty State -->
+        <div :if={Enum.empty?(@filtered_models)} class="text-center py-12">
+          <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-gray-400/20 to-gray-500/20 mb-6">
+            <.icon name="hero-magnifying-glass" class="size-8 text-base-content/40" />
+          </div>
+          <h3 class="text-xl font-bold text-base-content/70 mb-3">No models found</h3>
+          <p class="text-base-content/50 mb-6 max-w-md mx-auto">Try adjusting your search terms or browse all available models.</p>
+          <button 
+            phx-click="search" 
+            phx-value-q=""
+            class="btn btn-primary px-6 py-2 rounded-lg text-sm"
+          >
+            Show All Models
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-base-300 py-12">
+      <div class="mx-auto max-w-7xl px-6">
+        <div class="grid gap-8 md:grid-cols-4">
+          <div class="md:col-span-2">
+            <div class="flex items-center gap-3 mb-4">
+              <span class="inline-flex items-center justify-center size-8 rounded-full bg-gradient-to-r from-yellow-400 to-amber-500 text-white text-sm font-bold">🐝</span>
+              <span class="text-xl font-bold bg-gradient-to-r from-yellow-500 to-amber-500 bg-clip-text text-transparent">Dream Bees Art</span>
+            </div>
+            <p class="text-base-content/70 mb-4 max-w-md">
+              The unified API for AI image generation. Bringing together the world's best models under one roof.
+            </p>
+          </div>
+          
+          <div>
+            <h3 class="font-semibold mb-4">Product</h3>
+            <ul class="space-y-2 text-base-content/70">
+              <li><a href="/#features" class="hover:text-base-content transition-colors">Features</a></li>
+              <li><a href="/models" class="hover:text-base-content transition-colors">Models</a></li>
+              <li><a href="/playground" class="hover:text-base-content transition-colors">Playground</a></li>
+              <li><a href="/#pricing" class="hover:text-base-content transition-colors">Pricing</a></li>
+            </ul>
+          </div>
+          
+          <div>
+            <h3 class="font-semibold mb-4">Resources</h3>
+            <ul class="space-y-2 text-base-content/70">
+              <li><a href="/#docs" class="hover:text-base-content transition-colors">Documentation</a></li>
+              <li><a href="#" class="hover:text-base-content transition-colors">API Reference</a></li>
+              <li><a href="#" class="hover:text-base-content transition-colors">Support</a></li>
+              <li><a href="#" class="hover:text-base-content transition-colors">Status</a></li>
+            </ul>
+          </div>
+        </div>
+        
+        <div class="border-t border-base-content/10 mt-12 pt-8 flex flex-col md:flex-row justify-between items-center">
+          <p class="text-base-content/50 text-sm">© 2024 Dream Bees Art. All rights reserved.</p>
+          <div class="flex gap-6 mt-4 md:mt-0">
+            <a href="#" class="text-base-content/50 hover:text-base-content transition-colors">Privacy</a>
+            <a href="#" class="text-base-content/50 hover:text-base-content transition-colors">Terms</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+    """
+  end
+end
