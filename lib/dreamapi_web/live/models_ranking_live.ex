@@ -89,32 +89,32 @@ defmodule DreamapiWeb.ModelsRankingLive do
           
           <!-- Desktop Navigation -->
           <div class="hidden md:flex items-center gap-6">
-            <a href="/#features" class="text-base-content/70 hover:text-base-content transition-colors relative group">
+            <.link navigate={~p"/#features"} class="text-base-content/70 hover:text-base-content transition-colors relative group">
               Features
               <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-yellow-500 to-amber-500 group-hover:w-full transition-all duration-300"></span>
-            </a>
-            <a href="/models" class="text-base-content/70 hover:text-base-content transition-colors relative group">
+            </.link>
+            <.link navigate={~p"/models"} class="text-base-content/70 hover:text-base-content transition-colors relative group">
               Models
               <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-yellow-500 to-amber-500 group-hover:w-full transition-all duration-300"></span>
-            </a>
-            <a href="/models/ranking" class="text-yellow-600 font-semibold transition-colors relative group">
+            </.link>
+            <.link navigate={~p"/models/ranking"} class="text-yellow-600 font-semibold transition-colors relative group">
               Rankings
               <span class="absolute -bottom-1 left-0 w-full h-0.5 bg-gradient-to-r from-yellow-500 to-amber-500"></span>
-            </a>
-            <a href="/#docs" class="text-base-content/70 hover:text-base-content transition-colors relative group">
+            </.link>
+            <.link navigate={~p"/#docs"} class="text-base-content/70 hover:text-base-content transition-colors relative group">
               Documentation
               <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-yellow-500 to-amber-500 group-hover:w-full transition-all duration-300"></span>
-            </a>
-            <a href="/#pricing" class="text-base-content/70 hover:text-base-content transition-colors relative group">
+            </.link>
+            <.link navigate={~p"/#pricing"} class="text-base-content/70 hover:text-base-content transition-colors relative group">
               Pricing
               <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-yellow-500 to-amber-500 group-hover:w-full transition-all duration-300"></span>
-            </a>
+            </.link>
           </div>
           
           <!-- Desktop CTA Buttons -->
           <div class="hidden md:flex items-center gap-3">
             <.button navigate={~p"/playground"} class="btn-enhanced h-10 px-4 flex items-center justify-center">Playground</.button>
-            <a href="/" class="btn btn-primary btn-enhanced h-10 px-4 flex items-center justify-center">Home</a>
+            <.link navigate={~p"/"} class="btn btn-primary btn-enhanced h-10 px-4 flex items-center justify-center">Home</.link>
           </div>
           
           <!-- Mobile Menu Button -->
@@ -126,14 +126,14 @@ defmodule DreamapiWeb.ModelsRankingLive do
         <!-- Mobile Menu -->
         <div id="mobile-menu" class="hidden md:hidden mt-4 pb-4 border-t border-base-300">
           <div class="flex flex-col gap-4 pt-4">
-            <a href="/#features" class="text-base-content/70 hover:text-base-content transition-colors py-2">Features</a>
-            <a href="/models" class="text-base-content/70 hover:text-base-content transition-colors py-2">Models</a>
-            <a href="/models/ranking" class="text-yellow-600 font-semibold py-2">Rankings</a>
-            <a href="/#docs" class="text-base-content/70 hover:text-base-content transition-colors py-2">Documentation</a>
-            <a href="/#pricing" class="text-base-content/70 hover:text-base-content transition-colors py-2">Pricing</a>
+            <.link navigate={~p"/#features"} class="text-base-content/70 hover:text-base-content transition-colors py-2">Features</.link>
+            <.link navigate={~p"/models"} class="text-base-content/70 hover:text-base-content transition-colors py-2">Models</.link>
+            <.link navigate={~p"/models/ranking"} class="text-yellow-600 font-semibold py-2">Rankings</.link>
+            <.link navigate={~p"/#docs"} class="text-base-content/70 hover:text-base-content transition-colors py-2">Documentation</.link>
+            <.link navigate={~p"/#pricing"} class="text-base-content/70 hover:text-base-content transition-colors py-2">Pricing</.link>
             <div class="flex flex-col gap-3 pt-2">
               <.button navigate={~p"/playground"} class="btn-enhanced h-12 flex items-center justify-center">Playground</.button>
-              <a href="/" class="btn btn-primary btn-enhanced h-12 flex items-center justify-center">Home</a>
+              <.link navigate={~p"/"} class="btn btn-primary btn-enhanced h-12 flex items-center justify-center">Home</.link>
             </div>
           </div>
         </div>
@@ -145,9 +145,9 @@ defmodule DreamapiWeb.ModelsRankingLive do
       <div class="mx-auto max-w-7xl px-6 py-12">
         <!-- Breadcrumb -->
         <div class="flex items-center gap-2 mb-6 text-sm text-base-content/60">
-          <a href="/" class="hover:text-base-content transition-colors">Home</a>
+          <.link navigate={~p"/"} class="hover:text-base-content transition-colors">Home</.link>
           <span>/</span>
-          <a href="/models" class="hover:text-base-content transition-colors">Models</a>
+          <.link navigate={~p"/models"} class="hover:text-base-content transition-colors">Models</.link>
           <span>/</span>
           <span class="text-base-content">Rankings</span>
         </div>
@@ -517,18 +517,18 @@ defmodule DreamapiWeb.ModelsRankingLive do
           <div>
             <h3 class="font-semibold mb-4">Product</h3>
             <ul class="space-y-2 text-base-content/70">
-              <li><a href="/#features" class="hover:text-base-content transition-colors">Features</a></li>
-              <li><a href="/models" class="hover:text-base-content transition-colors">Models</a></li>
-              <li><a href="/models/ranking" class="hover:text-base-content transition-colors">Rankings</a></li>
-              <li><a href="/playground" class="hover:text-base-content transition-colors">Playground</a></li>
-              <li><a href="/#pricing" class="hover:text-base-content transition-colors">Pricing</a></li>
+              <li><.link navigate={~p"/#features"} class="hover:text-base-content transition-colors">Features</.link></li>
+              <li><.link navigate={~p"/models"} class="hover:text-base-content transition-colors">Models</.link></li>
+              <li><.link navigate={~p"/models/ranking"} class="hover:text-base-content transition-colors">Rankings</.link></li>
+              <li><.link navigate={~p"/playground"} class="hover:text-base-content transition-colors">Playground</.link></li>
+              <li><.link navigate={~p"/#pricing"} class="hover:text-base-content transition-colors">Pricing</.link></li>
             </ul>
           </div>
           
           <div>
             <h3 class="font-semibold mb-4">Resources</h3>
             <ul class="space-y-2 text-base-content/70">
-              <li><a href="/#docs" class="hover:text-base-content transition-colors">Documentation</a></li>
+              <li><.link navigate={~p"/#docs"} class="hover:text-base-content transition-colors">Documentation</.link></li>
               <li><a href="#" class="hover:text-base-content transition-colors">API Reference</a></li>
               <li><a href="#" class="hover:text-base-content transition-colors">Support</a></li>
               <li><a href="#" class="hover:text-base-content transition-colors">Status</a></li>

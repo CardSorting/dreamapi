@@ -32,26 +32,26 @@ defmodule DreamapiWeb.HomeLive do
           
           <!-- Desktop Navigation -->
           <div class="hidden md:flex items-center gap-6">
-            <a href="#features" class="text-base-content/70 hover:text-base-content transition-colors relative group">
+            <.link navigate={~p"/#features"} class="text-base-content/70 hover:text-base-content transition-colors relative group">
               Features
               <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-yellow-500 to-amber-500 group-hover:w-full transition-all duration-300"></span>
-            </a>
-            <a href="/models" class="text-base-content/70 hover:text-base-content transition-colors relative group">
+            </.link>
+            <.link navigate={~p"/models"} class="text-base-content/70 hover:text-base-content transition-colors relative group">
               Models
               <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-yellow-500 to-amber-500 group-hover:w-full transition-all duration-300"></span>
-            </a>
-            <a href="/models/ranking" class="text-base-content/70 hover:text-base-content transition-colors relative group">
+            </.link>
+            <.link navigate={~p"/models/ranking"} class="text-base-content/70 hover:text-base-content transition-colors relative group">
               Rankings
               <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-yellow-500 to-amber-500 group-hover:w-full transition-all duration-300"></span>
-            </a>
-            <a href="#docs" class="text-base-content/70 hover:text-base-content transition-colors relative group">
+            </.link>
+            <.link navigate={~p"/#docs"} class="text-base-content/70 hover:text-base-content transition-colors relative group">
               Documentation
               <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-yellow-500 to-amber-500 group-hover:w-full transition-all duration-300"></span>
-            </a>
-            <a href="#pricing" class="text-base-content/70 hover:text-base-content transition-colors relative group">
+            </.link>
+            <.link navigate={~p"/#pricing"} class="text-base-content/70 hover:text-base-content transition-colors relative group">
               Pricing
               <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-yellow-500 to-amber-500 group-hover:w-full transition-all duration-300"></span>
-            </a>
+            </.link>
           </div>
           
           <!-- Desktop CTA Buttons -->
@@ -69,11 +69,11 @@ defmodule DreamapiWeb.HomeLive do
         <!-- Mobile Menu -->
         <div id="mobile-menu" class="hidden md:hidden mt-4 pb-4 border-t border-base-300">
           <div class="flex flex-col gap-4 pt-4">
-            <a href="#features" class="text-base-content/70 hover:text-base-content transition-colors py-2">Features</a>
-            <a href="/models" class="text-base-content/70 hover:text-base-content transition-colors py-2">Models</a>
-            <a href="/models/ranking" class="text-base-content/70 hover:text-base-content transition-colors py-2">Rankings</a>
-            <a href="#docs" class="text-base-content/70 hover:text-base-content transition-colors py-2">Documentation</a>
-            <a href="#pricing" class="text-base-content/70 hover:text-base-content transition-colors py-2">Pricing</a>
+            <.link navigate={~p"/#features"} class="text-base-content/70 hover:text-base-content transition-colors py-2">Features</.link>
+            <.link navigate={~p"/models"} class="text-base-content/70 hover:text-base-content transition-colors py-2">Models</.link>
+            <.link navigate={~p"/models/ranking"} class="text-base-content/70 hover:text-base-content transition-colors py-2">Rankings</.link>
+            <.link navigate={~p"/#docs"} class="text-base-content/70 hover:text-base-content transition-colors py-2">Documentation</.link>
+            <.link navigate={~p"/#pricing"} class="text-base-content/70 hover:text-base-content transition-colors py-2">Pricing</.link>
             <div class="flex flex-col gap-3 pt-2">
               <.button navigate={~p"/playground"} class="btn-enhanced h-12 flex items-center justify-center">Playground</.button>
               <.button navigate={~p"/models"} variant="primary" class="btn-enhanced h-12 flex items-center justify-center">Get Started</.button>
