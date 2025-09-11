@@ -57,6 +57,12 @@ defmodule DreamapiWeb.ModelsRankingLive do
     {:noreply, put_flash(socket, :info, "Model bookmarked! 🔖")}
   end
 
+  @impl true
+  def handle_event("view_model", %{"model_id" => model_id}, socket) do
+    # Navigate to model details page
+    {:noreply, push_navigate(socket, to: ~p"/models/#{model_id}")}
+  end
+
   # Helper function to apply sorting based on the sort_by parameter
   defp apply_sorting(models, sort_by) do
     model_ids = Enum.map(models, fn model -> model.id end)
@@ -150,9 +156,9 @@ defmodule DreamapiWeb.ModelsRankingLive do
         <div class="absolute top-0 left-0 w-full h-full bg-[url('data:image/svg+xml,%3Csvg%20width%3D%2260%22%20height%3D%2260%22%20viewBox%3D%220%200%2060%2060%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%3E%3Cg%20fill%3D%22none%22%20fill-rule%3D%22evenodd%22%3E%3Cg%20fill%3D%22%239C92AC%22%20fill-opacity%3D%220.05%22%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%2230%22%20r%3D%224%22/%3E%3C/g%3E%3C/g%3E%3C/svg%3E')]"></div>
       </div>
       
-      <div class="relative mx-auto max-w-7xl px-6 py-16">
+      <div class="relative mx-auto max-w-7xl px-6 py-12">
         <!-- Breadcrumb -->
-        <nav class="flex items-center gap-2 mb-8 text-sm text-base-content/60">
+        <nav class="flex items-center gap-2 mb-6 text-sm text-base-content/60">
           <.link navigate={~p"/"} class="hover:text-base-content transition-colors flex items-center gap-1">
             <.icon name="hero-home" class="size-3" />
             Home
@@ -170,65 +176,61 @@ defmodule DreamapiWeb.ModelsRankingLive do
         </nav>
         
         <!-- Page Header -->
-        <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-8">
+        <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
           <div class="flex-1">
-            <div class="flex items-center gap-3 mb-4">
-              <div class="p-3 rounded-2xl bg-gradient-to-br from-yellow-400/20 to-amber-500/20">
-                <.icon name="hero-trophy" class="size-8 text-yellow-600" />
+            <div class="flex items-center gap-3 mb-3">
+              <div class="p-2 rounded-xl bg-gradient-to-br from-yellow-400/20 to-amber-500/20">
+                <.icon name="hero-trophy" class="size-6 text-yellow-600" />
               </div>
               <div>
-                <h1 class="text-5xl lg:text-6xl font-black mb-2">
+                <h1 class="text-4xl lg:text-5xl font-black mb-1">
                   <span class="bg-gradient-to-r from-yellow-500 via-amber-500 to-orange-500 bg-clip-text text-transparent">
                     Rankings
                   </span>
                 </h1>
-                <p class="text-lg text-base-content/70 max-w-2xl leading-relaxed">
+                <p class="text-base text-base-content/70 max-w-2xl">
                   Discover the most popular and highest-performing AI image generation models based on real usage data and community feedback.
                 </p>
               </div>
             </div>
           </div>
           
-          <!-- Enhanced Stats Grid -->
-          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
-            <div class="bg-base-100/80 backdrop-blur-sm rounded-2xl p-4 border border-base-content/10 shadow-sm">
-              <div class="flex items-center gap-2 mb-2">
-                <.icon name="hero-cube" class="size-4 text-yellow-600" />
+          <!-- Compact Stats Grid -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="bg-base-100/80 backdrop-blur-sm rounded-xl p-3 border border-base-content/10 shadow-sm">
+              <div class="flex items-center gap-1 mb-1">
+                <.icon name="hero-cube" class="size-3 text-yellow-600" />
                 <span class="text-xs font-semibold text-base-content/60 uppercase tracking-wide">Models</span>
               </div>
-              <div class="text-2xl font-bold text-yellow-600">{length(@models)}</div>
-              <div class="text-xs text-base-content/50">Total Available</div>
+              <div class="text-lg font-bold text-yellow-600">{length(@models)}</div>
             </div>
             
-            <div class="bg-base-100/80 backdrop-blur-sm rounded-2xl p-4 border border-base-content/10 shadow-sm">
-              <div class="flex items-center gap-2 mb-2">
-                <.icon name="hero-eye" class="size-4 text-amber-600" />
+            <div class="bg-base-100/80 backdrop-blur-sm rounded-xl p-3 border border-base-content/10 shadow-sm">
+              <div class="flex items-center gap-1 mb-1">
+                <.icon name="hero-eye" class="size-3 text-amber-600" />
                 <span class="text-xs font-semibold text-base-content/60 uppercase tracking-wide">Showing</span>
               </div>
-              <div class="text-2xl font-bold text-amber-600">{length(@filtered_models)}</div>
-              <div class="text-xs text-base-content/50">Filtered Results</div>
+              <div class="text-lg font-bold text-amber-600">{length(@filtered_models)}</div>
             </div>
             
-            <div class="bg-base-100/80 backdrop-blur-sm rounded-2xl p-4 border border-base-content/10 shadow-sm">
-              <div class="flex items-center gap-2 mb-2">
-                <.icon name="hero-chart-bar" class="size-4 text-green-600" />
+            <div class="bg-base-100/80 backdrop-blur-sm rounded-xl p-3 border border-base-content/10 shadow-sm">
+              <div class="flex items-center gap-1 mb-1">
+                <.icon name="hero-chart-bar" class="size-3 text-green-600" />
                 <span class="text-xs font-semibold text-base-content/60 uppercase tracking-wide">Usage</span>
               </div>
-              <div class="text-2xl font-bold text-green-600">
+              <div class="text-lg font-bold text-green-600">
                 {format_number(Enum.sum(Enum.map(@models, & &1.usage_count)))}
               </div>
-              <div class="text-xs text-base-content/50">Total Requests</div>
             </div>
             
-            <div class="bg-base-100/80 backdrop-blur-sm rounded-2xl p-4 border border-base-content/10 shadow-sm">
-              <div class="flex items-center gap-2 mb-2">
-                <.icon name="hero-star" class="size-4 text-blue-600" />
+            <div class="bg-base-100/80 backdrop-blur-sm rounded-xl p-3 border border-base-content/10 shadow-sm">
+              <div class="flex items-center gap-1 mb-1">
+                <.icon name="hero-star" class="size-3 text-blue-600" />
                 <span class="text-xs font-semibold text-base-content/60 uppercase tracking-wide">Rating</span>
               </div>
-              <div class="text-2xl font-bold text-blue-600">
+              <div class="text-lg font-bold text-blue-600">
                 {Float.round(Enum.sum(Enum.map(@models, & &1.rating)) / length(@models), 1)}
               </div>
-              <div class="text-xs text-base-content/50">Average Score</div>
             </div>
           </div>
         </div>
@@ -358,24 +360,24 @@ defmodule DreamapiWeb.ModelsRankingLive do
           </div>
         </div>
 
-        <!-- Enhanced Top Models Section -->
-        <div :if={@sort_by == "ranking" and @query == ""} class="mb-16">
-          <div class="text-center mb-12">
-            <div class="inline-flex items-center gap-3 mb-4">
-              <div class="p-2 rounded-xl bg-gradient-to-br from-yellow-400/20 to-amber-500/20">
-                <.icon name="hero-trophy" class="size-6 text-yellow-600" />
+        <!-- Compact Top Models Section -->
+        <div :if={@sort_by == "ranking" and @query == ""} class="mb-12">
+          <div class="text-center mb-8">
+            <div class="inline-flex items-center gap-2 mb-3">
+              <div class="p-1.5 rounded-lg bg-gradient-to-br from-yellow-400/20 to-amber-500/20">
+                <.icon name="hero-trophy" class="size-5 text-yellow-600" />
               </div>
-              <h2 class="text-3xl font-black text-base-content">Top Performing Models</h2>
+              <h2 class="text-2xl font-black text-base-content">Top Performing Models</h2>
             </div>
-            <p class="text-base-content/60 max-w-2xl mx-auto">The most popular and highest-rated models based on real usage data and community feedback</p>
+            <p class="text-sm text-base-content/60 max-w-2xl mx-auto">The most popular and highest-rated models based on real usage data and community feedback</p>
           </div>
           
-          <div class="grid gap-8 md:grid-cols-3">
+          <div class="grid gap-6 md:grid-cols-3">
             <div :for={{model, index} <- Enum.with_index(Models.get_top_models(3), 1)} class="relative group">
-              <!-- Enhanced Top Model Card -->
+              <!-- Compact Top Model Card -->
               <div class={[
-                "relative rounded-3xl overflow-hidden cursor-pointer transform transition-all duration-500 hover:scale-[1.02] hover:-translate-y-2",
-                "bg-gradient-to-br from-base-100 to-base-200 border-2 shadow-xl hover:shadow-2xl",
+                "relative rounded-2xl overflow-hidden cursor-pointer transform transition-all duration-300 hover:scale-[1.02] hover:-translate-y-1",
+                "bg-gradient-to-br from-base-100 to-base-200 border-2 shadow-lg hover:shadow-xl",
                 case index do
                   1 -> "border-yellow-400/30 hover:border-yellow-400/50"
                   2 -> "border-gray-300/30 hover:border-gray-300/50"
@@ -384,7 +386,7 @@ defmodule DreamapiWeb.ModelsRankingLive do
               ]}>
                 <!-- Special Badge for Top 3 -->
                 <div class={[
-                  "absolute -top-3 -right-3 w-16 h-16 rounded-full flex items-center justify-center text-white font-black text-xl shadow-2xl z-10",
+                  "absolute -top-2 -right-2 w-12 h-12 rounded-full flex items-center justify-center text-white font-black text-lg shadow-xl z-10",
                   case index do
                     1 -> "bg-gradient-to-br from-yellow-400 to-amber-500"
                     2 -> "bg-gradient-to-br from-gray-300 to-gray-400"
@@ -394,17 +396,12 @@ defmodule DreamapiWeb.ModelsRankingLive do
                   #{index}
                 </div>
                 
-                <!-- Background Pattern -->
-                <div class="absolute inset-0 opacity-5">
-                  <div class="absolute inset-0 bg-[url('data:image/svg+xml,%3Csvg%20width%3D%2260%22%20height%3D%2260%22%20viewBox%3D%220%200%2060%2060%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%3E%3Cg%20fill%3D%22none%22%20fill-rule%3D%22evenodd%22%3E%3Cg%20fill%3D%22%239C92AC%22%20fill-opacity%3D%220.1%22%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%2230%22%20r%3D%224%22/%3E%3C/g%3E%3C/g%3E%3C/svg%3E')]"></div>
-                </div>
-                
-                <div class="relative p-8">
+                <div class="relative p-6">
                   <!-- Model Info -->
-                  <div class="mb-6">
-                    <div class="flex items-center gap-3 mb-3">
+                  <div class="mb-4">
+                    <div class="flex items-center gap-2 mb-2">
                       <div class={[
-                        "w-12 h-12 rounded-xl flex items-center justify-center text-2xl",
+                        "w-10 h-10 rounded-lg flex items-center justify-center text-lg",
                         case index do
                           1 -> "bg-gradient-to-br from-yellow-400/20 to-amber-500/20"
                           2 -> "bg-gradient-to-br from-gray-300/20 to-gray-400/20"
@@ -414,49 +411,46 @@ defmodule DreamapiWeb.ModelsRankingLive do
                         🎨
                       </div>
                       <div>
-                        <h3 class="font-black text-xl mb-1">{model.name}</h3>
-                        <p class="text-sm text-base-content/60 font-medium">{model.provider}</p>
+                        <h3 class="font-black text-lg mb-0.5">{model.name}</h3>
+                        <p class="text-xs text-base-content/60 font-medium">{model.provider}</p>
                       </div>
                     </div>
                   </div>
                   
-                  <!-- Enhanced Stats -->
-                  <div class="space-y-4 mb-6">
-                    <div class="flex items-center justify-between p-3 rounded-xl bg-base-200/50">
-                      <div class="flex items-center gap-2">
-                        <.icon name="hero-chart-bar" class="size-4 text-green-600" />
-                        <span class="text-sm font-medium text-base-content/70">Total Usage</span>
+                  <!-- Compact Stats -->
+                  <div class="space-y-2 mb-4">
+                    <div class="flex items-center justify-between p-2 rounded-lg bg-base-200/50">
+                      <div class="flex items-center gap-1">
+                        <.icon name="hero-chart-bar" class="size-3 text-green-600" />
+                        <span class="text-xs font-medium text-base-content/70">Usage</span>
                       </div>
-                      <span class="font-bold text-base-content">{format_number(model.usage_count)}</span>
+                      <span class="text-sm font-bold text-base-content">{format_number(model.usage_count)}</span>
                     </div>
                     
-                    <div class="flex items-center justify-between p-3 rounded-xl bg-base-200/50">
-                      <div class="flex items-center gap-2">
-                        <.icon name="hero-star" class="size-4 text-yellow-500" />
-                        <span class="text-sm font-medium text-base-content/70">Rating</span>
+                    <div class="flex items-center justify-between p-2 rounded-lg bg-base-200/50">
+                      <div class="flex items-center gap-1">
+                        <.icon name="hero-star" class="size-3 text-yellow-500" />
+                        <span class="text-xs font-medium text-base-content/70">Rating</span>
                       </div>
-                      <span class="font-bold text-base-content flex items-center gap-1">
-                        {model.rating}
-                        <span class="text-xs text-base-content/50">/5</span>
-                      </span>
+                      <span class="text-sm font-bold text-base-content">{model.rating}/5</span>
                     </div>
                     
-                    <div class="flex items-center justify-between p-3 rounded-xl bg-base-200/50">
-                      <div class="flex items-center gap-2">
-                        <.icon name="hero-heart" class="size-4 text-red-500" />
-                        <span class="text-sm font-medium text-base-content/70">Engagement</span>
+                    <div class="flex items-center justify-between p-2 rounded-lg bg-base-200/50">
+                      <div class="flex items-center gap-1">
+                        <.icon name="hero-heart" class="size-3 text-red-500" />
+                        <span class="text-xs font-medium text-base-content/70">Engagement</span>
                       </div>
-                      <span class="font-bold text-base-content">{format_number(model.likes + model.bookmarks)}</span>
+                      <span class="text-sm font-bold text-base-content">{format_number(model.likes + model.bookmarks)}</span>
                     </div>
                   </div>
                   
-                  <!-- Enhanced CTA -->
+                  <!-- Compact CTA -->
                   <div>
                     <.button 
                       navigate={~p"/models/#{model.id}"} 
                       variant="primary" 
                       class={[
-                        "w-full py-3 rounded-xl text-sm font-bold transition-all duration-300",
+                        "w-full py-2 rounded-lg text-sm font-bold transition-all duration-300",
                         case index do
                           1 -> "bg-gradient-to-r from-yellow-500 to-amber-500 hover:from-yellow-600 hover:to-amber-600"
                           2 -> "bg-gradient-to-r from-gray-500 to-gray-600 hover:from-gray-600 hover:to-gray-700"
@@ -464,10 +458,7 @@ defmodule DreamapiWeb.ModelsRankingLive do
                         end
                       ]}
                     >
-                      <span class="flex items-center justify-center gap-2">
-                        View Details
-                        <.icon name="hero-arrow-right" class="size-4" />
-                      </span>
+                      View Details
                     </.button>
                   </div>
                 </div>
@@ -476,34 +467,34 @@ defmodule DreamapiWeb.ModelsRankingLive do
           </div>
         </div>
 
-        <!-- Enhanced Rankings Table -->
-        <div class="bg-gradient-to-br from-base-100 to-base-200 rounded-3xl overflow-hidden shadow-2xl border border-base-content/10">
-          <div class="p-8 border-b border-base-content/10 bg-gradient-to-r from-base-200/50 to-base-300/50">
-            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+        <!-- Compact Rankings Table -->
+        <div class="bg-gradient-to-br from-base-100 to-base-200 rounded-2xl overflow-hidden shadow-xl border border-base-content/10">
+          <div class="p-6 border-b border-base-content/10 bg-gradient-to-r from-base-200/50 to-base-300/50">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
               <div>
-                <div class="flex items-center gap-3 mb-3">
-                  <div class="p-2 rounded-xl bg-gradient-to-br from-yellow-400/20 to-amber-500/20">
-                    <.icon name="hero-trophy" class="size-6 text-yellow-600" />
+                <div class="flex items-center gap-2 mb-2">
+                  <div class="p-1.5 rounded-lg bg-gradient-to-br from-yellow-400/20 to-amber-500/20">
+                    <.icon name="hero-trophy" class="size-5 text-yellow-600" />
                   </div>
-                  <h2 class="text-2xl font-black text-base-content">Model Rankings</h2>
+                  <h2 class="text-xl font-black text-base-content">Model Rankings</h2>
                 </div>
-                <p class="text-base-content/70 max-w-2xl">Ranked by usage data, user retention, and engagement metrics</p>
+                <p class="text-sm text-base-content/70">Ranked by usage data, user retention, and engagement metrics</p>
               </div>
               
-              <!-- Enhanced Ranking Methodology -->
-              <div class="flex flex-col gap-3">
-                <div class="text-sm font-semibold text-base-content/80 mb-2">Trend Indicators</div>
-                <div class="flex items-center gap-6 text-sm">
-                  <div class="flex items-center gap-2">
-                    <div class="w-3 h-3 bg-green-500 rounded-full shadow-sm"></div>
+              <!-- Compact Ranking Methodology -->
+              <div class="flex flex-col gap-2">
+                <div class="text-xs font-semibold text-base-content/80">Trend Indicators</div>
+                <div class="flex items-center gap-4 text-xs">
+                  <div class="flex items-center gap-1">
+                    <div class="w-2 h-2 bg-green-500 rounded-full"></div>
                     <span class="text-base-content/70">Rising</span>
                   </div>
-                  <div class="flex items-center gap-2">
-                    <div class="w-3 h-3 bg-gray-400 rounded-full shadow-sm"></div>
+                  <div class="flex items-center gap-1">
+                    <div class="w-2 h-2 bg-gray-400 rounded-full"></div>
                     <span class="text-base-content/70">Stable</span>
                   </div>
-                  <div class="flex items-center gap-2">
-                    <div class="w-3 h-3 bg-red-500 rounded-full shadow-sm"></div>
+                  <div class="flex items-center gap-1">
+                    <div class="w-2 h-2 bg-red-500 rounded-full"></div>
                     <span class="text-base-content/70">Falling</span>
                   </div>
                 </div>
@@ -515,56 +506,56 @@ defmodule DreamapiWeb.ModelsRankingLive do
             <table class="w-full">
               <thead class="bg-gradient-to-r from-base-300 to-base-400">
                 <tr>
-                  <th class="px-6 py-5 text-left text-sm font-bold text-base-content/80 uppercase tracking-wider">
-                    <div class="flex items-center gap-2">
-                      <.icon name="hero-trophy" class="size-4" />
+                  <th class="px-4 py-3 text-left text-xs font-bold text-base-content/80 uppercase tracking-wider">
+                    <div class="flex items-center gap-1">
+                      <.icon name="hero-trophy" class="size-3" />
                       Rank
                     </div>
                   </th>
-                  <th class="px-6 py-5 text-left text-sm font-bold text-base-content/80 uppercase tracking-wider">
-                    <div class="flex items-center gap-2">
-                      <.icon name="hero-cube" class="size-4" />
+                  <th class="px-4 py-3 text-left text-xs font-bold text-base-content/80 uppercase tracking-wider">
+                    <div class="flex items-center gap-1">
+                      <.icon name="hero-cube" class="size-3" />
                       Model
                     </div>
                   </th>
-                  <th class="px-6 py-5 text-left text-sm font-bold text-base-content/80 uppercase tracking-wider">
-                    <div class="flex items-center gap-2">
-                      <.icon name="hero-building-office" class="size-4" />
+                  <th class="px-4 py-3 text-left text-xs font-bold text-base-content/80 uppercase tracking-wider">
+                    <div class="flex items-center gap-1">
+                      <.icon name="hero-building-office" class="size-3" />
                       Provider
                     </div>
                   </th>
-                  <th class="px-6 py-5 text-left text-sm font-bold text-base-content/80 uppercase tracking-wider">
-                    <div class="flex items-center gap-2">
-                      <.icon name="hero-chart-bar" class="size-4" />
+                  <th class="px-4 py-3 text-left text-xs font-bold text-base-content/80 uppercase tracking-wider">
+                    <div class="flex items-center gap-1">
+                      <.icon name="hero-chart-bar" class="size-3" />
                       Usage
                     </div>
                   </th>
-                  <th class="px-6 py-5 text-left text-sm font-bold text-base-content/80 uppercase tracking-wider">
-                    <div class="flex items-center gap-2">
-                      <.icon name="hero-star" class="size-4" />
+                  <th class="px-4 py-3 text-left text-xs font-bold text-base-content/80 uppercase tracking-wider">
+                    <div class="flex items-center gap-1">
+                      <.icon name="hero-star" class="size-3" />
                       Rating
                     </div>
                   </th>
-                  <th class="px-6 py-5 text-left text-sm font-bold text-base-content/80 uppercase tracking-wider">
-                    <div class="flex items-center gap-2">
-                      <.icon name="hero-heart" class="size-4" />
+                  <th class="px-4 py-3 text-left text-xs font-bold text-base-content/80 uppercase tracking-wider">
+                    <div class="flex items-center gap-1">
+                      <.icon name="hero-heart" class="size-3" />
                       Popularity
                     </div>
                   </th>
-                  <th class="px-6 py-5 text-left text-sm font-bold text-base-content/80 uppercase tracking-wider">
-                    <div class="flex items-center gap-2">
-                      <.icon name="hero-cog-6-tooth" class="size-4" />
+                  <th class="px-4 py-3 text-left text-xs font-bold text-base-content/80 uppercase tracking-wider">
+                    <div class="flex items-center gap-1">
+                      <.icon name="hero-cog-6-tooth" class="size-3" />
                       Actions
                     </div>
                   </th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-base-content/5">
-                <tr :for={{model, index} <- Enum.with_index(@filtered_models, 1)} class="hover:bg-base-200/30 transition-all duration-200 group">
-                  <td class="px-6 py-6 whitespace-nowrap">
-                    <div class="flex items-center gap-3">
+              <tbody class="divide-y divide-base-content/10">
+                <tr :for={{model, index} <- Enum.with_index(@filtered_models, 1)} class="hover:bg-base-200/50 transition-colors cursor-pointer group" phx-click="view_model" phx-value-model_id={model.id}>
+                  <td class="px-4 py-3 whitespace-nowrap">
+                    <div class="flex items-center gap-2">
                       <div class={[
-                        "flex items-center justify-center w-10 h-10 rounded-xl text-sm font-black shadow-lg",
+                        "flex items-center justify-center w-8 h-8 rounded-lg text-xs font-bold",
                         case index do
                           1 -> "bg-gradient-to-br from-yellow-400 to-amber-500 text-white"
                           2 -> "bg-gradient-to-br from-gray-300 to-gray-400 text-white"
@@ -575,9 +566,8 @@ defmodule DreamapiWeb.ModelsRankingLive do
                       ]}>
                         #{index}
                       </div>
-                      <!-- Enhanced trend indicator -->
                       <div class={[
-                        "w-3 h-3 rounded-full shadow-sm",
+                        "w-2 h-2 rounded-full",
                         case model.usage_trend do
                           :rising -> "bg-green-500"
                           :falling -> "bg-red-500"
@@ -591,81 +581,78 @@ defmodule DreamapiWeb.ModelsRankingLive do
                       </div>
                     </div>
                   </td>
-                  <td class="px-6 py-6 whitespace-nowrap">
-                    <div class="flex items-center gap-3">
-                      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-base-300 to-base-400 flex items-center justify-center text-lg">
+                  <td class="px-4 py-3 whitespace-nowrap">
+                    <div class="flex items-center gap-2">
+                      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-base-300 to-base-400 flex items-center justify-center text-sm">
                         🎨
                       </div>
-                      <div>
-                        <div class="text-base font-bold text-base-content group-hover:text-yellow-600 transition-colors">{model.name}</div>
-                        <div class="text-sm text-base-content/60">{model.notes}</div>
+                      <div class="min-w-0 flex-1">
+                        <div class="text-sm font-bold text-base-content group-hover:text-yellow-600 transition-colors truncate">{model.name}</div>
+                        <div class="text-xs text-base-content/60 truncate">{model.notes}</div>
                       </div>
                     </div>
                   </td>
-                  <td class="px-6 py-6 whitespace-nowrap">
+                  <td class="px-4 py-3 whitespace-nowrap">
                     <div class="flex items-center gap-2">
-                      <div class="w-6 h-6 rounded-lg bg-base-300 flex items-center justify-center text-xs font-bold">
+                      <div class="w-5 h-5 rounded bg-base-300 flex items-center justify-center text-xs font-bold">
                         {String.first(model.provider)}
                       </div>
-                      <span class="text-sm font-medium text-base-content">{model.provider}</span>
+                      <span class="text-sm text-base-content truncate max-w-20">{model.provider}</span>
                     </div>
                   </td>
-                  <td class="px-6 py-6 whitespace-nowrap">
-                    <div class="space-y-2">
-                      <div class="text-base font-bold text-base-content">{format_number(model.usage_count)}</div>
-                      <div class="text-xs text-base-content/60 bg-base-300/50 px-2 py-1 rounded-lg inline-block">
-                        This week: {format_number(model.weekly_usage)}
-                      </div>
-                    </div>
+                  <td class="px-4 py-3 whitespace-nowrap">
+                    <div class="text-sm font-bold text-base-content">{format_number(model.usage_count)}</div>
+                    <div class="text-xs text-base-content/60">+{format_number(model.weekly_usage)} this week</div>
                   </td>
-                  <td class="px-6 py-6 whitespace-nowrap">
-                    <div class="space-y-2">
-                      <div class="flex items-center gap-2">
-                        <.icon name="hero-star" class="size-4 text-yellow-500" />
-                        <span class="text-base font-bold text-base-content">{model.rating}</span>
-                        <span class="text-xs text-base-content/50">/5</span>
-                      </div>
-                      <div class="text-xs text-base-content/60 bg-green-100/50 px-2 py-1 rounded-lg inline-block">
-                        {Float.round(model.user_retention * 100, 0)}% retention
-                      </div>
+                  <td class="px-4 py-3 whitespace-nowrap">
+                    <div class="flex items-center gap-1">
+                      <.icon name="hero-star" class="size-3 text-yellow-500" />
+                      <span class="text-sm font-bold text-base-content">{model.rating}</span>
                     </div>
+                    <div class="text-xs text-base-content/60">{Float.round(model.user_retention * 100, 0)}% retention</div>
                   </td>
-                  <td class="px-6 py-6 whitespace-nowrap">
-                    <div class="flex items-center gap-4 text-sm">
-                      <div class="flex items-center gap-2 bg-red-100/50 px-3 py-1 rounded-lg">
-                        <.icon name="hero-heart" class="size-4 text-red-500" />
-                        <span class="font-bold text-base-content">{format_number(model.likes)}</span>
+                  <td class="px-4 py-3 whitespace-nowrap">
+                    <div class="flex items-center gap-3 text-xs">
+                      <div class="flex items-center gap-1">
+                        <.icon name="hero-heart" class="size-3 text-red-500" />
+                        <span class="font-semibold">{format_number(model.likes)}</span>
                       </div>
-                      <div class="flex items-center gap-2 bg-blue-100/50 px-3 py-1 rounded-lg">
-                        <.icon name="hero-bookmark" class="size-4 text-blue-500" />
-                        <span class="font-bold text-base-content">{format_number(model.bookmarks)}</span>
+                      <div class="flex items-center gap-1">
+                        <.icon name="hero-bookmark" class="size-3 text-blue-500" />
+                        <span class="font-semibold">{format_number(model.bookmarks)}</span>
                       </div>
                     </div>
                   </td>
-                  <td class="px-6 py-6 whitespace-nowrap text-sm font-medium">
-                    <div class="flex items-center gap-2">
+                  <td class="px-4 py-3 whitespace-nowrap text-sm font-medium">
+                    <div class="flex items-center gap-1" phx-click="view_model" phx-value-model_id={model.id} phx-click-away>
                       <.button 
                         navigate={~p"/models/#{model.id}"} 
                         variant="primary" 
-                        class="px-4 py-2 text-sm font-bold rounded-lg shadow-sm hover:shadow-md transition-all duration-200"
+                        class="px-3 py-1.5 text-xs font-bold rounded-md"
+                        phx-click="view_model" 
+                        phx-value-model_id={model.id}
                       >
-                        View Details
+                        View
                       </.button>
                       <button 
                         phx-click="like_model" 
                         phx-value-model_id={model.id}
-                        class="p-2 rounded-lg hover:bg-red-100 transition-colors group/btn"
+                        class="p-1.5 rounded-md hover:bg-red-100 transition-colors"
                         title="Like this model"
+                        phx-click="like_model" 
+                        phx-value-model_id={model.id}
                       >
-                        <.icon name="hero-heart" class="size-4 text-base-content/60 group-hover/btn:text-red-500 transition-colors" />
+                        <.icon name="hero-heart" class="size-3 text-base-content/60 hover:text-red-500 transition-colors" />
                       </button>
                       <button 
                         phx-click="bookmark_model" 
                         phx-value-model_id={model.id}
-                        class="p-2 rounded-lg hover:bg-yellow-100 transition-colors group/btn"
+                        class="p-1.5 rounded-md hover:bg-yellow-100 transition-colors"
                         title="Bookmark this model"
+                        phx-click="bookmark_model" 
+                        phx-value-model_id={model.id}
                       >
-                        <.icon name="hero-bookmark" class="size-4 text-base-content/60 group-hover/btn:text-yellow-500 transition-colors" />
+                        <.icon name="hero-bookmark" class="size-3 text-base-content/60 hover:text-yellow-500 transition-colors" />
                       </button>
                     </div>
                   </td>
