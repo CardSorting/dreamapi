@@ -85,10 +85,10 @@ defmodule DreamapiWeb.ModelsRankingLive do
     <nav class="sticky top-0 z-50 bg-base-100/80 backdrop-blur-custom border-b border-base-300">
       <div class="mx-auto max-w-7xl px-6 py-4">
         <div class="flex items-center justify-between">
-          <div class="flex items-center gap-3">
+          <.link navigate={~p"/"} class="flex items-center gap-3 hover:opacity-80 transition-opacity">
             <span class="inline-flex items-center justify-center size-8 rounded-full bg-gradient-to-r from-yellow-400 to-amber-500 text-white text-sm font-bold animate-float">🐝</span>
             <span class="text-xl font-bold bg-gradient-to-r from-yellow-500 to-amber-500 bg-clip-text text-transparent">Dream Bees Art</span>
-          </div>
+          </.link>
           
           <!-- Desktop Navigation -->
           <div class="hidden md:flex items-center gap-6">
