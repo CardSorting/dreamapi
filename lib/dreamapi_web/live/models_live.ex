@@ -482,7 +482,10 @@ defmodule DreamapiWeb.ModelsLive do
                     variant="primary" 
                     class="min-h-[48px] py-3 px-6 rounded-lg text-sm font-bold touch-manipulation"
                   >
-                    Start Dreaming
+                    <span class="flex items-center gap-2">
+                      Start Dreaming
+                      <.icon name="hero-arrow-right" class="size-4" />
+                    </span>
                   </.button>
                 </div>
               </div>
