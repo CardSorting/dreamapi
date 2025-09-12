@@ -26,10 +26,61 @@ import {hooks as colocatedHooks} from "phoenix-colocated/dreamapi"
 import topbar from "../vendor/topbar"
 
 const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute("content")
+
+// Copy to clipboard functionality
+window.copyToClipboard = function(text) {
+  if (navigator.clipboard && window.isSecureContext) {
+    // Use modern clipboard API
+    navigator.clipboard.writeText(text).then(() => {
+      console.log("Text copied to clipboard:", text)
+    }).catch(err => {
+      console.error("Failed to copy text: ", err)
+      window.fallbackCopyTextToClipboard(text)
+    })
+  } else {
+    // Fallback for older browsers or non-secure contexts
+    window.fallbackCopyTextToClipboard(text)
+  }
+}
+
+window.fallbackCopyTextToClipboard = function(text) {
+  const textArea = document.createElement("textarea")
+  textArea.value = text
+  textArea.style.position = "fixed"
+  textArea.style.left = "-999999px"
+  textArea.style.top = "-999999px"
+  document.body.appendChild(textArea)
+  textArea.focus()
+  textArea.select()
+  
+  try {
+    const successful = document.execCommand('copy')
+    if (successful) {
+      console.log("Text copied to clipboard (fallback):", text)
+    } else {
+      console.error("Fallback copy failed")
+    }
+  } catch (err) {
+    console.error("Fallback copy error: ", err)
+  }
+  
+  document.body.removeChild(textArea)
+}
+
+// Copy to clipboard hook
+const CopyToClipboard = {
+  mounted() {
+    this.handleEvent("copy_to_clipboard", ({text}) => {
+      console.log("Received copy event with text:", text)
+      window.copyToClipboard(text)
+    })
+  }
+}
+
 const liveSocket = new LiveSocket("/live", Socket, {
   longPollFallbackMs: 2500,
   params: {_csrf_token: csrfToken},
-  hooks: {...colocatedHooks},
+  hooks: {...colocatedHooks, CopyToClipboard},
 })
 
 // Show progress bar on live navigation and form submits
@@ -39,6 +90,12 @@ window.addEventListener("phx:page-loading-stop", _info => topbar.hide())
 
 // connect if there are any LiveViews on the page
 liveSocket.connect()
+
+// Global event listener for copy events (backup)
+document.addEventListener("phx:copy_to_clipboard", (e) => {
+  console.log("Global copy event received:", e.detail)
+  window.copyToClipboard(e.detail.text)
+})
 
 // expose liveSocket on window for web console debug logs and latency simulation:
 // >> liveSocket.enableDebug()

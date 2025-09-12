@@ -15,7 +15,8 @@ defmodule DreamapiWeb.ModelPlaygroundLive do
        prompt: "",
        params: %{ "size" => "1024x1024" },
        output: nil,
-       active_tab: "playground"
+       active_tab: "playground",
+       copy_feedback: nil
      )}
   end
 
@@ -48,8 +49,18 @@ defmodule DreamapiWeb.ModelPlaygroundLive do
   end
 
   @impl true
+  def handle_event("copy_model_id", %{"model_id" => model_id}, socket) do
+    # Show flash message for copy feedback
+    IO.inspect(model_id, label: "Copying model ID")
+    {:noreply, 
+     socket
+     |> put_flash(:info, "Model ID copied to clipboard!")}
+  end
+
+  @impl true
   def render(assigns) do
     ~H"""
+    <div phx-hook="CopyToClipboard" id="copy-hook">
     <!-- Modern Header Section -->
     <section class="bg-gradient-to-br from-base-100 to-base-200 border-b border-base-300">
       <div class="mx-auto max-w-7xl px-6 py-12">
@@ -80,6 +91,21 @@ defmodule DreamapiWeb.ModelPlaygroundLive do
                   <span class="font-semibold">{@provider && @provider.name || "Unknown Provider"}</span>
                   <span>•</span>
                   <span>{@model && @model.kind || ""}</span>
+                  <span>•</span>
+                  <div class="flex items-center gap-2">
+                    <span class="text-sm font-mono bg-base-200 px-2 py-1 rounded">
+                      {@model && @model.external_id || "N/A"}
+                    </span>
+                    <button 
+                      phx-click="copy_model_id" 
+                      phx-value-model_id={@model && @model.external_id}
+                      onclick={"window.copyToClipboard('#{@model && @model.external_id}')"}
+                      class="p-1.5 rounded-lg hover:bg-base-200 transition-all duration-200 group"
+                      title="Copy Model ID to clipboard"
+                    >
+                      <.icon name="hero-clipboard-document" class="size-4 text-base-content/60 group-hover:text-green-600 transition-colors" />
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -276,6 +302,7 @@ defmodule DreamapiWeb.ModelPlaygroundLive do
           </div>
         </div>
       </div>
+    </div>
     </div>
     """
   end
