@@ -7,11 +7,13 @@ defmodule DreamapiWeb.ModelPlaygroundLive do
   def mount(%{"slug" => slug}, _session, socket) do
     model = Models.get_model_by_slug!(slug)
     provider = model.provider
+    provider_usage = if provider, do: Models.get_provider_usage(provider.id), else: 0
 
     {:ok,
      assign(socket,
        model: model,
        provider: provider,
+       provider_usage: provider_usage,
        prompt: "",
        params: %{ "size" => "1024x1024" },
        output: nil,
@@ -149,6 +151,7 @@ defmodule DreamapiWeb.ModelPlaygroundLive do
         <div class="bg-gradient-to-br from-base-100 to-base-200 rounded-2xl p-2 shadow-xl border border-base-content/10">
           <div class="flex space-x-1">
             <button 
+              type="button"
               phx-click="switch_tab" 
               phx-value-tab="playground"
               class={[
@@ -160,6 +163,7 @@ defmodule DreamapiWeb.ModelPlaygroundLive do
               <span>API Playground</span>
             </button>
             <button 
+              type="button"
               phx-click="switch_tab" 
               phx-value-tab="details"
               class={[
@@ -169,6 +173,18 @@ defmodule DreamapiWeb.ModelPlaygroundLive do
             >
               <.icon name="hero-information-circle" class="size-5" />
               <span>Model Details</span>
+            </button>
+            <button 
+              type="button"
+              phx-click="switch_tab" 
+              phx-value-tab="providers"
+              class={[
+                "flex-1 flex items-center justify-center gap-3 py-4 px-6 rounded-xl font-bold transition-all duration-300 min-h-[48px]",
+                if(@active_tab == "providers", do: "bg-yellow-500 text-white shadow-lg", else: "text-base-content/70 hover:text-base-content hover:bg-base-200/50")
+              ]}
+            >
+              <.icon name="hero-building-office" class="size-5" />
+              <span>Providers</span>
             </button>
           </div>
         </div>
@@ -301,36 +317,94 @@ defmodule DreamapiWeb.ModelPlaygroundLive do
             </div>
           </div>
         </div>
+
+        <!-- Providers Tab -->
+        <div :if={@active_tab == "providers"}>
+          <div class="bg-gradient-to-br from-base-100 to-base-200 rounded-2xl p-8 shadow-xl border border-base-content/10">
+            <div class="flex items-center gap-3 mb-6">
+              <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-amber-500 flex items-center justify-center">
+                <.icon name="hero-building-office" class="size-5 text-white" />
+              </div>
+              <h2 class="text-2xl font-black text-base-content">Provider</h2>
+            </div>
+
+            <%= if @provider do %>
+              <div class="space-y-4">
+                <div class="overflow-x-auto">
+                  <table class="w-full">
+                    <thead class="bg-gradient-to-r from-base-300 to-base-400">
+                      <tr>
+                        <th class="px-4 py-3 text-left text-xs font-bold text-base-content/80 uppercase tracking-wider">
+                          <div class="flex items-center gap-1">
+                            <.icon name="hero-building-office" class="size-3" />
+                            Provider
+                          </div>
+                        </th>
+                        <th class="px-4 py-3 text-left text-xs font-bold text-base-content/80 uppercase tracking-wider">
+                          <div class="flex items-center gap-1">
+                            <.icon name="hero-chart-bar" class="size-3" />
+                            Usage
+                          </div>
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-base-content/10">
+                      <tr class="hover:bg-base-200/50 active:bg-base-200/70 transition-colors group touch-manipulation">
+                        <td class="px-4 py-3 whitespace-nowrap">
+                          <div class="flex items-center gap-3 min-w-0">
+                            <div class="relative w-9 h-9">
+                              <div class="absolute inset-0 rounded-lg bg-gradient-to-br from-base-200 to-base-300 ring-1 ring-base-content/10 shadow-sm"></div>
+                              <img :if={@provider.logo_url && @provider.logo_url != ""}
+                                   src={@provider.logo_url}
+                                   alt={@provider.name}
+                                   class="absolute inset-0 w-9 h-9 object-cover rounded-lg hidden"
+                                   onload="this.classList.remove('hidden'); this.nextElementSibling.classList.add('hidden')"
+                                   onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden')"/>
+                              <div class="absolute inset-0 flex items-center justify-center rounded-lg bg-gradient-to-br from-base-300 to-base-400">
+                                <span class="text-xs font-extrabold text-base-content/80">
+                                  {String.first(@provider.name)}
+                                </span>
+                              </div>
+                            </div>
+                            <div class="min-w-0">
+                              <div class="text-sm font-bold text-base-content truncate max-w-56 group-hover:text-yellow-600 transition-colors" title={@provider.name}>
+                                {@provider.name}
+                              </div>
+                              <div class="flex items-center gap-2 mt-0.5">
+                                <span class={[
+                                  "inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold",
+                                  if(@provider.is_active, do: "bg-green-500/10 text-green-600", else: "bg-red-500/10 text-red-600")
+                                ]}>
+                                  <.icon name={if(@provider.is_active, do: "hero-check", else: "hero-x-mark")} class="size-3 mr-1" />
+                                  {if(@provider.is_active, do: "Active", else: "Inactive")}
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+                        </td>
+                        <td class="px-4 py-3 whitespace-nowrap">
+                          <div title="Total usage across this provider's active models" class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-gradient-to-br from-base-300 to-base-400 text-base-content/90 shadow">
+                            <.icon name="hero-chart-bar" class="size-4 text-base-content/60" />
+                            <span class="font-mono text-sm">{@provider_usage}</span>
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <p class="mt-2 text-base text-base-content/80 leading-relaxed">
+                  DreamBeesArt intelligently routes your requests to providers optimized for your specific prompt size and parameters, with built-in fallbacks to guarantee uninterrupted service.
+                </p>
+              </div>
+            <% else %>
+              <p class="text-base-content/60">No provider information available.</p>
+            <% end %>
+          </div>
+        </div>
       </div>
     </div>
     </div>
     """
   end
 
-  # Helper functions for formatting
-  defp format_number(nil), do: "0"
-  defp format_number(num) when is_integer(num) do
-    cond do
-      num >= 1_000_000 -> "#{Float.round(num / 1_000_000, 1)}M"
-      num >= 1_000 -> "#{Float.round(num / 1_000, 1)}K"
-      true -> "#{num}"
-    end
-  end
-  defp format_number(num), do: "#{num}"
-
-  defp format_rating(nil), do: "0.0"
-  defp format_rating(rating) when is_struct(rating, Decimal) do
-    rating |> Decimal.to_float() |> Float.round(1) |> to_string()
-  end
-  defp format_rating(rating) when is_float(rating) do
-    Float.round(rating, 1) |> to_string()
-  end
-  defp format_rating(rating), do: "#{rating}"
-
-  defp format_date(nil), do: "Never"
-  defp format_date(datetime) do
-    datetime
-    |> DateTime.to_date()
-    |> Date.to_string()
-  end
 end

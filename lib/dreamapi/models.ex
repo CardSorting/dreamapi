@@ -209,6 +209,20 @@ defmodule Dreamapi.Models do
   end
 
   @doc """
+  Returns total usage for a provider by summing usage across its models.
+
+  Currently sums `models.usage_count`. You may swap to `monthly_usage` or a
+  time-bounded aggregation if desired.
+  """
+  def get_provider_usage(provider_id) when is_integer(provider_id) do
+    Repo.one(
+      from m in Model,
+        where: m.provider_id == ^provider_id and m.is_active == true,
+        select: coalesce(sum(m.usage_count), 0)
+    )
+  end
+
+  @doc """
   Creates a model.
 
   ## Examples
