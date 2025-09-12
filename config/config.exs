@@ -8,6 +8,7 @@
 import Config
 
 config :dreamapi,
+  ecto_repos: [Dreamapi.Repo],
   generators: [timestamp_type: :utc_datetime]
 
 # Configures the endpoint

@@ -11,6 +11,8 @@ defmodule Dreamapi.Application do
       DreamapiWeb.Telemetry,
       {DNSCluster, query: Application.get_env(:dreamapi, :dns_cluster_query) || :ignore},
       {Phoenix.PubSub, name: Dreamapi.PubSub},
+      # Start the Ecto repository
+      Dreamapi.Repo,
       # Start a worker by calling: Dreamapi.Worker.start_link(arg)
       # {Dreamapi.Worker, arg},
       # Start to serve requests, typically the last entry
