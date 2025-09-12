@@ -428,7 +428,7 @@ defmodule DreamapiWeb.ModelsRankingLive do
                       </div>
                       <div>
                         <h3 class="font-black text-lg mb-0.5">{model.name}</h3>
-                        <p class="text-xs text-base-content/60 font-medium">{model.provider}</p>
+                        <p class="text-xs text-base-content/60 font-medium">{model.provider.name}</p>
                       </div>
                     </div>
                   </div>
@@ -581,14 +581,16 @@ defmodule DreamapiWeb.ModelsRankingLive do
                       <div class={[
                         "w-2 h-2 rounded-full",
                         case model.usage_trend do
-                          :rising -> "bg-green-500"
-                          :falling -> "bg-red-500"
-                          :stable -> "bg-gray-400"
+                          "rising" -> "bg-green-500"
+                          "falling" -> "bg-red-500"
+                          "stable" -> "bg-gray-400"
+                          _ -> "bg-gray-400"
                         end
                       ]} title={case model.usage_trend do
-                        :rising -> "Usage rising"
-                        :falling -> "Usage falling"
-                        :stable -> "Usage stable"
+                        "rising" -> "Usage rising"
+                        "falling" -> "Usage falling"
+                        "stable" -> "Usage stable"
+                        _ -> "Usage stable"
                       end}>
                       </div>
                     </div>
@@ -613,9 +615,9 @@ defmodule DreamapiWeb.ModelsRankingLive do
                   <td class="px-4 py-3 whitespace-nowrap">
                     <div class="flex items-center gap-2">
                       <div class="w-5 h-5 rounded bg-base-300 flex items-center justify-center text-xs font-bold">
-                        {String.first(model.provider)}
+                        {String.first(model.provider.name)}
                       </div>
-                      <span class="text-sm text-base-content truncate max-w-20">{model.provider}</span>
+                      <span class="text-sm text-base-content truncate max-w-20">{model.provider.name}</span>
                     </div>
                   </td>
                   <td class="px-4 py-3 whitespace-nowrap">
@@ -627,7 +629,7 @@ defmodule DreamapiWeb.ModelsRankingLive do
                       <.icon name="hero-star" class="size-3 text-yellow-500" />
                       <span class="text-sm font-bold text-base-content">{format_rating(model.rating)}</span>
                     </div>
-                    <div class="text-xs text-base-content/60">{Float.round(model.user_retention * 100, 0)}% retention</div>
+                    <div class="text-xs text-base-content/60">{Float.round(Decimal.to_float(model.user_retention) * 100, 0)}% retention</div>
                   </td>
                   <td class="px-4 py-3 whitespace-nowrap">
                     <div class="flex items-center gap-3 text-xs">
