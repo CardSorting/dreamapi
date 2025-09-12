@@ -175,6 +175,40 @@ defmodule Dreamapi.Models do
   end
 
   @doc """
+  Gets a model by slug.
+
+  ## Examples
+
+      iex> get_model_by_slug("dall-e-3")
+      %Model{}
+
+      iex> get_model_by_slug("nonexistent")
+      nil
+
+  """
+  def get_model_by_slug(slug) do
+    Repo.get_by(Model, slug: slug) |> Repo.preload(:provider)
+  end
+
+  @doc """
+  Gets a single model by slug.
+
+  Raises `Ecto.NoResultsError` if the Model does not exist.
+
+  ## Examples
+
+      iex> get_model_by_slug!("dall-e-3")
+      %Model{}
+
+      iex> get_model_by_slug!("nonexistent")
+      ** (Ecto.NoResultsError)
+
+  """
+  def get_model_by_slug!(slug) do
+    Repo.get_by!(Model, slug: slug) |> Repo.preload(:provider)
+  end
+
+  @doc """
   Creates a model.
 
   ## Examples

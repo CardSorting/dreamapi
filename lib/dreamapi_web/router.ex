@@ -21,7 +21,7 @@ defmodule DreamapiWeb.Router do
     live "/playground", ImageLive
     live "/models", ModelsLive
     live "/models/ranking", ModelsRankingLive
-    live "/models/:id", ModelPlaygroundLive
+    live "/models/:slug", ModelPlaygroundLive
   end
 
   # Other scopes may use custom stacks.

@@ -422,7 +422,7 @@ defmodule DreamapiWeb.ModelsLive do
                 <!-- Model Header -->
                 <div class="mb-5">
                   <h3 class="font-black text-xl group-hover:text-yellow-600 dark:group-hover:text-yellow-400 transition-colors duration-300 mb-2 leading-tight">
-                    <.link navigate={~p"/models/#{m.id}"} class="hover:underline">
+                    <.link navigate={~p"/models/#{m.slug}"} class="hover:underline">
                       {m.name}
                     </.link>
                   </h3>
@@ -490,7 +490,7 @@ defmodule DreamapiWeb.ModelsLive do
                 <!-- Enhanced CTA Button -->
                 <div class="flex justify-center">
                   <.button 
-                    navigate={~p"/models/#{m.id}"} 
+                    navigate={~p"/models/#{m.slug}"} 
                     variant="primary" 
                     class="min-h-[48px] py-3 px-6 rounded-lg text-sm font-bold touch-manipulation"
                   >

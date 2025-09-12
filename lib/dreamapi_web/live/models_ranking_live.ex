@@ -423,9 +423,9 @@ defmodule DreamapiWeb.ModelsRankingLive do
                       </div>
                       <div>
                         <h3 class="font-black text-lg mb-0.5">
-                          <.link navigate={~p"/models/#{model.id}"} class="hover:underline">
-                            {model.name}
-                          </.link>
+                        <.link navigate={~p"/models/#{model.slug}"} class="hover:underline">
+                          {model.name}
+                        </.link>
                         </h3>
                         <p class="text-xs text-base-content/60 font-medium">{model.provider.name}</p>
                       </div>
@@ -601,7 +601,7 @@ defmodule DreamapiWeb.ModelsRankingLive do
                       </div>
                       <div class="min-w-0 flex-1">
                         <.link 
-                          navigate={~p"/models/#{model.id}"}
+                          navigate={~p"/models/#{model.slug}"}
                           class="block min-h-[44px] px-2 py-2 text-sm font-bold text-base-content group-hover:text-yellow-600 transition-colors truncate text-left hover:underline touch-manipulation rounded-lg hover:bg-base-200/50 active:bg-base-200"
                         >
                           {model.name}
@@ -644,7 +644,7 @@ defmodule DreamapiWeb.ModelsRankingLive do
                   <td class="px-4 py-3 whitespace-nowrap text-sm font-medium">
                     <div class="flex items-center gap-2">
                       <.button 
-                        navigate={~p"/models/#{model.id}"} 
+                        navigate={~p"/models/#{model.slug}"} 
                         variant="primary" 
                         class="min-h-[44px] px-6 py-2.5 text-sm font-bold rounded-lg touch-manipulation"
                       >

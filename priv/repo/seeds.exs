@@ -75,6 +75,7 @@ sber_provider = Models.create_provider!(%{
 Models.create_model!(%{
   external_id: "dalle-3",
   name: "DALL·E 3",
+  slug: "dall-e-3",
   provider_id: openai_provider.id,
   kind: "Text-to-Image",
   notes: "Balanced quality · 1024×1024",
@@ -95,6 +96,7 @@ Models.create_model!(%{
 Models.create_model!(%{
   external_id: "flux-schnell",
   name: "Flux 1 Schnell",
+  slug: "flux-1-schnell",
   provider_id: black_forest_provider.id,
   kind: "Text-to-Image",
   notes: "Fast generation · 1024×1024",
@@ -115,6 +117,7 @@ Models.create_model!(%{
 Models.create_model!(%{
   external_id: "sdxl-1.0",
   name: "SDXL 1.0",
+  slug: "sdxl-1-0",
   provider_id: stability_provider.id,
   kind: "Text-to-Image",
   notes: "Detailed outputs · 1024×1024",
@@ -135,6 +138,7 @@ Models.create_model!(%{
 Models.create_model!(%{
   external_id: "gpt-image-1",
   name: "GPT-Image-1",
+  slug: "gpt-image-1",
   provider_id: openai_provider.id,
   kind: "Text-to-Image",
   notes: "High quality · 1024×1024",
@@ -155,6 +159,7 @@ Models.create_model!(%{
 Models.create_model!(%{
   external_id: "playground-v2.5",
   name: "Playground v2.5",
+  slug: "playground-v2-5",
   provider_id: playground_provider.id,
   kind: "Text-to-Image",
   notes: "Artistic style",
@@ -175,6 +180,7 @@ Models.create_model!(%{
 Models.create_model!(%{
   external_id: "kandinsky-2.2",
   name: "Kandinsky 2.2",
+  slug: "kandinsky-2-2",
   provider_id: sber_provider.id,
   kind: "Text-to-Image",
   notes: "Creative composition",

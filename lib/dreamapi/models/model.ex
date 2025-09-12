@@ -5,6 +5,7 @@ defmodule Dreamapi.Models.Model do
   schema "models" do
     field :external_id, :string  # The ID used in the API (e.g., "dalle-3")
     field :name, :string
+    field :slug, :string  # URL-friendly identifier (e.g., "dall-e-3")
     field :kind, :string  # "Text-to-Image", "Image-to-Image", etc.
     field :notes, :string
     field :usage_count, :integer, default: 0
@@ -37,13 +38,14 @@ defmodule Dreamapi.Models.Model do
   def changeset(model, attrs) do
     model
     |> cast(attrs, [
-      :external_id, :name, :kind, :notes, :usage_count, :likes, :bookmarks, 
+      :external_id, :name, :slug, :kind, :notes, :usage_count, :likes, :bookmarks, 
       :rating, :last_used, :is_active, :sort_order, :weekly_usage, :monthly_usage,
       :usage_trend, :avg_daily_usage, :peak_usage_hour, :user_retention, :provider_id
     ])
     |> validate_required([:external_id, :name, :provider_id])
     |> validate_length(:external_id, min: 1, max: 50)
     |> validate_length(:name, min: 1, max: 100)
+    |> validate_length(:slug, min: 1, max: 100)
     |> validate_length(:kind, min: 1, max: 50)
     |> validate_length(:notes, max: 500)
     |> validate_inclusion(:usage_trend, ["rising", "falling", "stable"])
@@ -57,7 +59,20 @@ defmodule Dreamapi.Models.Model do
     |> validate_number(:peak_usage_hour, greater_than_or_equal_to: 0, less_than: 24)
     |> validate_number(:user_retention, greater_than_or_equal_to: 0.0, less_than_or_equal_to: 1.0)
     |> unique_constraint(:external_id)
+    |> unique_constraint(:slug)
     |> foreign_key_constraint(:provider_id)
+  end
+
+  @doc """
+  Generate a URL-friendly slug from a model name.
+  """
+  def generate_slug(name) when is_binary(name) do
+    name
+    |> String.downcase()
+    |> String.replace(~r/[^a-z0-9\s-]/, "")
+    |> String.replace(~r/\s+/, "-")
+    |> String.replace(~r/-+/, "-")
+    |> String.trim("-")
   end
 
   @doc """

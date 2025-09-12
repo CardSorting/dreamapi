@@ -4,8 +4,8 @@ defmodule DreamapiWeb.ModelPlaygroundLive do
   alias Dreamapi.Models
 
   @impl true
-  def mount(%{"id" => id}, _session, socket) do
-    model = Models.get_model!(id)
+  def mount(%{"slug" => slug}, _session, socket) do
+    model = Models.get_model_by_slug!(slug)
     provider = model.provider
 
     {:ok,
@@ -14,7 +14,8 @@ defmodule DreamapiWeb.ModelPlaygroundLive do
        provider: provider,
        prompt: "",
        params: %{ "size" => "1024x1024" },
-       output: nil
+       output: nil,
+       active_tab: "playground"
      )}
   end
 
@@ -39,6 +40,11 @@ defmodule DreamapiWeb.ModelPlaygroundLive do
     else
       {:noreply, socket}
     end
+  end
+
+  @impl true
+  def handle_event("switch_tab", %{"tab" => tab}, socket) do
+    {:noreply, assign(socket, active_tab: tab)}
   end
 
   @impl true
@@ -111,197 +117,160 @@ defmodule DreamapiWeb.ModelPlaygroundLive do
 
     <!-- Main Content -->
     <div class="mx-auto max-w-7xl px-6 py-8">
-      <!-- Stats Cards -->
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-        <!-- Usage Stats -->
-        <div class="bg-gradient-to-br from-base-100 to-base-200 rounded-2xl p-6 shadow-lg border border-base-content/10">
-          <div class="flex items-center gap-4">
-            <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-400 to-blue-500 flex items-center justify-center">
-              <.icon name="hero-chart-bar" class="size-6 text-white" />
-            </div>
-            <div>
-              <div class="text-2xl font-black text-base-content">{format_number(@model && @model.usage_count || 0)}</div>
-              <div class="text-sm text-base-content/60 font-medium">Total Uses</div>
-            </div>
-          </div>
-        </div>
 
-        <!-- Weekly Usage -->
-        <div class="bg-gradient-to-br from-base-100 to-base-200 rounded-2xl p-6 shadow-lg border border-base-content/10">
-          <div class="flex items-center gap-4">
-            <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-green-400 to-green-500 flex items-center justify-center">
-              <.icon name="hero-arrow-trending-up" class="size-6 text-white" />
-            </div>
-            <div>
-              <div class="text-2xl font-black text-base-content">{format_number(@model && @model.weekly_usage || 0)}</div>
-              <div class="text-sm text-base-content/60 font-medium">This Week</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Rating -->
-        <div class="bg-gradient-to-br from-base-100 to-base-200 rounded-2xl p-6 shadow-lg border border-base-content/10">
-          <div class="flex items-center gap-4">
-            <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-yellow-400 to-amber-500 flex items-center justify-center">
-              <.icon name="hero-star" class="size-6 text-white" />
-            </div>
-            <div>
-              <div class="text-2xl font-black text-base-content">{format_rating(@model && @model.rating || 0)}</div>
-              <div class="text-sm text-base-content/60 font-medium">Rating</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Bookmarks -->
-        <div class="bg-gradient-to-br from-base-100 to-base-200 rounded-2xl p-6 shadow-lg border border-base-content/10">
-          <div class="flex items-center gap-4">
-            <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-purple-400 to-purple-500 flex items-center justify-center">
-              <.icon name="hero-bookmark" class="size-6 text-white" />
-            </div>
-            <div>
-              <div class="text-2xl font-black text-base-content">{@model && @model.bookmarks || 0}</div>
-              <div class="text-sm text-base-content/60 font-medium">Bookmarks</div>
-            </div>
+      <!-- Tab Navigation -->
+      <div class="mb-8">
+        <div class="bg-gradient-to-br from-base-100 to-base-200 rounded-2xl p-2 shadow-xl border border-base-content/10">
+          <div class="flex space-x-1">
+            <button 
+              phx-click="switch_tab" 
+              phx-value-tab="playground"
+              class={[
+                "flex-1 flex items-center justify-center gap-3 py-4 px-6 rounded-xl font-bold transition-all duration-300 min-h-[48px]",
+                if(@active_tab == "playground", do: "bg-yellow-500 text-white shadow-lg", else: "text-base-content/70 hover:text-base-content hover:bg-base-200/50")
+              ]}
+            >
+              <.icon name="hero-play" class="size-5" />
+              <span>API Playground</span>
+            </button>
+            <button 
+              phx-click="switch_tab" 
+              phx-value-tab="details"
+              class={[
+                "flex-1 flex items-center justify-center gap-3 py-4 px-6 rounded-xl font-bold transition-all duration-300 min-h-[48px]",
+                if(@active_tab == "details", do: "bg-yellow-500 text-white shadow-lg", else: "text-base-content/70 hover:text-base-content hover:bg-base-200/50")
+              ]}
+            >
+              <.icon name="hero-information-circle" class="size-5" />
+              <span>Model Details</span>
+            </button>
           </div>
         </div>
       </div>
 
-      <!-- Main Content Grid -->
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <!-- API Playground Section -->
-        <div class="lg:col-span-2">
+      <!-- Tab Content -->
+      <div class="min-h-[500px]">
+        <!-- Playground Tab -->
+        <div :if={@active_tab == "playground"}>
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- API Playground Section -->
+            <div class="lg:col-span-2">
+              <div class="bg-gradient-to-br from-base-100 to-base-200 rounded-2xl p-8 shadow-xl border border-base-content/10">
+                <div class="flex items-center gap-3 mb-6">
+                  <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-yellow-400 to-amber-500 flex items-center justify-center">
+                    <.icon name="hero-play" class="size-5 text-white" />
+                  </div>
+                  <h2 class="text-2xl font-black text-base-content">API Playground</h2>
+                </div>
+                
+                <form phx-submit="run" class="space-y-6">
+                  <div>
+                    <label class="block text-sm font-bold text-base-content/80 mb-2">Prompt</label>
+                    <.input 
+                      type="textarea" 
+                      name="prompt" 
+                      value={@prompt} 
+                      placeholder="Describe what you want to generate... Be creative and detailed!" 
+                      rows="6" 
+                      class="w-full rounded-xl border-2 border-base-300 focus:border-yellow-500 transition-colors"
+                    />
+                  </div>
+                  
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label class="block text-sm font-bold text-base-content/80 mb-2">Image Size</label>
+                      <.input 
+                        type="select" 
+                        name="size" 
+                        options={["256x256", "512x512", "1024x1024", "1792x1024", "1024x1792"]} 
+                        value={@params["size"]} 
+                        class="w-full rounded-xl border-2 border-base-300 focus:border-yellow-500 transition-colors"
+                      />
+                    </div>
+                    <div class="flex items-end">
+                      <.button 
+                        type="submit" 
+                        variant="primary" 
+                        class="w-full min-h-[48px] py-3 px-6 rounded-xl text-base font-bold transition-all duration-300 btn-enhanced"
+                      >
+                        <span class="flex items-center justify-center gap-2">
+                          <.icon name="hero-play" class="size-4" />
+                          Generate Image
+                        </span>
+                      </.button>
+                    </div>
+                  </div>
+                </form>
+              </div>
+            </div>
+
+            <!-- Output Section -->
+            <div class="lg:col-span-1">
+              <div class="bg-gradient-to-br from-base-100 to-base-200 rounded-2xl p-8 shadow-xl border border-base-content/10 h-full">
+                <div class="flex items-center gap-3 mb-6">
+                  <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-green-400 to-green-500 flex items-center justify-center">
+                    <.icon name="hero-photo" class="size-5 text-white" />
+                  </div>
+                  <h2 class="text-2xl font-black text-base-content">Output</h2>
+                </div>
+                
+                <div class="bg-base-300 rounded-xl p-6 min-h-[300px] flex items-center justify-center">
+                  <%= if @output do %>
+                    <div class="text-center">
+                      <div class="w-16 h-16 rounded-xl bg-gradient-to-br from-green-400 to-green-500 flex items-center justify-center mx-auto mb-4">
+                        <.icon name="hero-check" class="size-8 text-white" />
+                      </div>
+                      <h3 class="font-bold text-base-content mb-2">Generation Complete!</h3>
+                      <p class="text-sm text-base-content/60">Check the console for detailed output</p>
+                      <div class="mt-4 p-3 bg-base-200 rounded-lg">
+                        <pre class="text-xs text-base-content/80 text-left"><%= inspect(@output, pretty: true, limit: :infinity) %></pre>
+                      </div>
+                    </div>
+                  <% else %>
+                    <div class="text-center">
+                      <div class="w-16 h-16 rounded-xl bg-gradient-to-br from-base-300 to-base-400 flex items-center justify-center mx-auto mb-4">
+                        <.icon name="hero-photo" class="size-8 text-base-content/40" />
+                      </div>
+                      <h3 class="font-bold text-base-content/60 mb-2">No Output Yet</h3>
+                      <p class="text-sm text-base-content/40">Generate an image to see results here</p>
+                    </div>
+                  <% end %>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Details Tab -->
+        <div :if={@active_tab == "details"}>
           <div class="bg-gradient-to-br from-base-100 to-base-200 rounded-2xl p-8 shadow-xl border border-base-content/10">
-            <div class="flex items-center gap-3 mb-6">
-              <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-yellow-400 to-amber-500 flex items-center justify-center">
-                <.icon name="hero-play" class="size-5 text-white" />
+            <div class="flex items-center gap-3 mb-8">
+              <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-400 to-blue-500 flex items-center justify-center">
+                <.icon name="hero-information-circle" class="size-5 text-white" />
               </div>
-              <h2 class="text-2xl font-black text-base-content">API Playground</h2>
+              <h2 class="text-2xl font-black text-base-content">Model Details</h2>
             </div>
             
-            <form phx-submit="run" class="space-y-6">
-              <div>
-                <label class="block text-sm font-bold text-base-content/80 mb-2">Prompt</label>
-                <.input 
-                  type="textarea" 
-                  name="prompt" 
-                  value={@prompt} 
-                  placeholder="Describe what you want to generate... Be creative and detailed!" 
-                  rows="6" 
-                  class="w-full rounded-xl border-2 border-base-300 focus:border-yellow-500 transition-colors"
-                />
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+              <div class="space-y-3">
+                <div class="text-sm font-bold text-base-content/60 uppercase tracking-wide">Provider</div>
+                <div class="text-xl font-semibold text-base-content">{@provider && @provider.name || "Unknown"}</div>
               </div>
-              
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label class="block text-sm font-bold text-base-content/80 mb-2">Image Size</label>
-                  <.input 
-                    type="select" 
-                    name="size" 
-                    options={["256x256", "512x512", "1024x1024", "1792x1024", "1024x1792"]} 
-                    value={@params["size"]} 
-                    class="w-full rounded-xl border-2 border-base-300 focus:border-yellow-500 transition-colors"
-                  />
-                </div>
-                <div class="flex items-end">
-                  <.button 
-                    type="submit" 
-                    variant="primary" 
-                    class="w-full min-h-[48px] py-3 px-6 rounded-xl text-base font-bold transition-all duration-300 btn-enhanced"
-                  >
-                    <span class="flex items-center justify-center gap-2">
-                      <.icon name="hero-play" class="size-4" />
-                      Generate Image
-                    </span>
-                  </.button>
-                </div>
+              <div class="space-y-3">
+                <div class="text-sm font-bold text-base-content/60 uppercase tracking-wide">Type</div>
+                <div class="text-xl font-semibold text-base-content">{@model && @model.kind || "Unknown"}</div>
               </div>
-            </form>
-          </div>
-        </div>
+              <div class="space-y-3">
+                <div class="text-sm font-bold text-base-content/60 uppercase tracking-wide">External ID</div>
+                <div class="text-xl font-semibold text-base-content font-mono bg-base-300 px-3 py-2 rounded-lg">{@model && @model.external_id || "N/A"}</div>
+              </div>
+            </div>
 
-        <!-- Output Section -->
-        <div class="lg:col-span-1">
-          <div class="bg-gradient-to-br from-base-100 to-base-200 rounded-2xl p-8 shadow-xl border border-base-content/10 h-full">
-            <div class="flex items-center gap-3 mb-6">
-              <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-green-400 to-green-500 flex items-center justify-center">
-                <.icon name="hero-photo" class="size-5 text-white" />
-              </div>
-              <h2 class="text-2xl font-black text-base-content">Output</h2>
-            </div>
-            
-            <div class="bg-base-300 rounded-xl p-6 min-h-[300px] flex items-center justify-center">
-              <%= if @output do %>
-                <div class="text-center">
-                  <div class="w-16 h-16 rounded-xl bg-gradient-to-br from-green-400 to-green-500 flex items-center justify-center mx-auto mb-4">
-                    <.icon name="hero-check" class="size-8 text-white" />
-                  </div>
-                  <h3 class="font-bold text-base-content mb-2">Generation Complete!</h3>
-                  <p class="text-sm text-base-content/60">Check the console for detailed output</p>
-                  <div class="mt-4 p-3 bg-base-200 rounded-lg">
-                    <pre class="text-xs text-base-content/80 text-left"><%= inspect(@output, pretty: true, limit: :infinity) %></pre>
-                  </div>
-                </div>
-              <% else %>
-                <div class="text-center">
-                  <div class="w-16 h-16 rounded-xl bg-gradient-to-br from-base-300 to-base-400 flex items-center justify-center mx-auto mb-4">
-                    <.icon name="hero-photo" class="size-8 text-base-content/40" />
-                  </div>
-                  <h3 class="font-bold text-base-content/60 mb-2">No Output Yet</h3>
-                  <p class="text-sm text-base-content/40">Generate an image to see results here</p>
-                </div>
-              <% end %>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Model Details Section -->
-      <div class="mt-8">
-        <div class="bg-gradient-to-br from-base-100 to-base-200 rounded-2xl p-8 shadow-xl border border-base-content/10">
-          <div class="flex items-center gap-3 mb-6">
-            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-400 to-blue-500 flex items-center justify-center">
-              <.icon name="hero-information-circle" class="size-5 text-white" />
-            </div>
-            <h2 class="text-2xl font-black text-base-content">Model Details</h2>
-          </div>
-          
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <div class="space-y-2">
-              <div class="text-sm font-bold text-base-content/60">Provider</div>
-              <div class="text-lg font-semibold text-base-content">{@provider && @provider.name || "Unknown"}</div>
-            </div>
-            <div class="space-y-2">
-              <div class="text-sm font-bold text-base-content/60">Type</div>
-              <div class="text-lg font-semibold text-base-content">{@model && @model.kind || "Unknown"}</div>
-            </div>
-            <div class="space-y-2">
-              <div class="text-sm font-bold text-base-content/60">External ID</div>
-              <div class="text-lg font-semibold text-base-content font-mono">{@model && @model.external_id || "N/A"}</div>
-            </div>
-            <div class="space-y-2">
-              <div class="text-sm font-bold text-base-content/60">Usage Trend</div>
-              <div class="flex items-center gap-2">
-                <div class={[
-                  "px-3 py-1 rounded-full text-xs font-bold",
-                  case @model && @model.usage_trend do
-                    "rising" -> "bg-green-100 text-green-800"
-                    "falling" -> "bg-red-100 text-red-800"
-                    "stable" -> "bg-blue-100 text-blue-800"
-                    _ -> "bg-gray-100 text-gray-800"
-                  end
-                ]}>
-                  {String.capitalize(@model && @model.usage_trend || "unknown")}
-                </div>
-              </div>
-            </div>
-            <div class="space-y-2">
-              <div class="text-sm font-bold text-base-content/60">Daily Average</div>
-              <div class="text-lg font-semibold text-base-content">{format_number(@model && @model.avg_daily_usage || 0)}</div>
-            </div>
-            <div class="space-y-2">
-              <div class="text-sm font-bold text-base-content/60">Last Used</div>
-              <div class="text-lg font-semibold text-base-content">
-                {format_date(@model && @model.last_used)}
+            <!-- Additional Model Information -->
+            <div :if={@model && @model.notes} class="mt-8 pt-8 border-t border-base-content/10">
+              <div class="space-y-3">
+                <div class="text-sm font-bold text-base-content/60 uppercase tracking-wide">Description</div>
+                <div class="text-lg text-base-content/80 leading-relaxed">{@model.notes}</div>
               </div>
             </div>
           </div>
