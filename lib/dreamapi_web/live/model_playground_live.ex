@@ -5,8 +5,8 @@ defmodule DreamapiWeb.ModelPlaygroundLive do
 
   @impl true
   def mount(%{"id" => id}, _session, socket) do
-    model = Models.get_model(id)
-    provider = if model, do: Models.get_provider!(model.provider_id), else: nil
+    model = Models.get_model!(id)
+    provider = model.provider
 
     {:ok,
      assign(socket,
