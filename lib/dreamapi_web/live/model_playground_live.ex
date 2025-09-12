@@ -8,12 +8,22 @@ defmodule DreamapiWeb.ModelPlaygroundLive do
     model = Models.get_model_by_slug!(slug)
     provider = model.provider
     provider_usage = if provider, do: Models.get_provider_usage(provider.id), else: 0
+    # Ensure a cached stat exists; fallback to on-the-fly if needed
+    provider_safety = if provider do
+      case Models.get_provider_safety_stats(provider.id) do
+        %{total_requests: 0} = stat -> stat
+        stat when is_map(stat) -> stat
+      end
+    else
+      %{success_rate: 0.0, avg_generation_time_ms: 0.0, failed_requests: 0, total_requests: 0, last_incident_at: nil}
+    end
 
     {:ok,
      assign(socket,
        model: model,
        provider: provider,
        provider_usage: provider_usage,
+       provider_safety: provider_safety,
        prompt: "",
        params: %{ "size" => "1024x1024" },
        output: nil,
@@ -346,6 +356,12 @@ defmodule DreamapiWeb.ModelPlaygroundLive do
                             Usage
                           </div>
                         </th>
+                        <th class="px-4 py-3 text-left text-xs font-bold text-base-content/80 uppercase tracking-wider">
+                          <div class="flex items-center gap-1">
+                            <.icon name="hero-shield-check" class="size-3" />
+                            Trust & Safety
+                          </div>
+                        </th>
                       </tr>
                     </thead>
                     <tbody class="divide-y divide-base-content/10">
@@ -386,6 +402,29 @@ defmodule DreamapiWeb.ModelPlaygroundLive do
                           <div title="Total usage across this provider's active models" class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-gradient-to-br from-base-300 to-base-400 text-base-content/90 shadow">
                             <.icon name="hero-chart-bar" class="size-4 text-base-content/60" />
                             <span class="font-mono text-sm">{@provider_usage}</span>
+                          </div>
+                        </td>
+                        <td class="px-4 py-3 whitespace-nowrap">
+                          <div class="flex items-center gap-2">
+                            <span class={[
+                              "inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold",
+                              if(@provider_safety.success_rate >= 0.98, do: "bg-green-500/10 text-green-600", else: if(@provider_safety.success_rate >= 0.95, do: "bg-yellow-500/10 text-yellow-700", else: "bg-red-500/10 text-red-600"))
+                            ]} title={"Success rate over last 30d"}>
+                              <.icon name="hero-shield-check" class="size-3 mr-1" />
+                              {Float.round(@provider_safety.success_rate * 100, 1)}%
+                            </span>
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-base-300 text-base-content/80" title="Average generation time (successful)">
+                              <.icon name="hero-bolt" class="size-3 mr-1" />
+                              {Float.round(@provider_safety.avg_generation_time_ms || 0.0, 0)}ms
+                            </span>
+                            <span :if={@provider_safety.failed_requests > 0} class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-red-500/10 text-red-600" title="Failed requests over last 30d">
+                              <.icon name="hero-exclamation-triangle" class="size-3 mr-1" />
+                              {@provider_safety.failed_requests} incidents
+                            </span>
+                            <span :if={@provider_safety.failed_requests == 0} class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-green-500/10 text-green-600" title="No incidents over last 30d">
+                              <.icon name="hero-check-circle" class="size-3 mr-1" />
+                              No incidents
+                            </span>
                           </div>
                         </td>
                       </tr>

@@ -6,7 +6,7 @@ defmodule Dreamapi.Models do
   import Ecto.Query, warn: false
   alias Dreamapi.Repo
 
-  alias Dreamapi.Models.{Provider, Model, ModelUsage, UserLike, UserBookmark, UserRating}
+  alias Dreamapi.Models.{Provider, Model, ModelUsage, ProviderSafetyStat, UserLike, UserBookmark, UserRating}
 
   # Provider functions
 
@@ -220,6 +220,151 @@ defmodule Dreamapi.Models do
         where: m.provider_id == ^provider_id and m.is_active == true,
         select: coalesce(sum(m.usage_count), 0)
     )
+  end
+
+  @doc """
+  Returns trust and safety stats for a provider over a time window.
+
+  Aggregates across all models belonging to the provider using `ModelUsage`:
+  - total_requests
+  - successful_requests
+  - failed_requests
+  - success_rate (0.0..1.0)
+  - avg_generation_time_ms (only successful)
+  - last_incident_at (timestamp of most recent failure)
+  """
+  def get_provider_safety_stats(provider_id, days \\ 30) when is_integer(provider_id) do
+    case Repo.get_by(ProviderSafetyStat, provider_id: provider_id, window_days: days) do
+      %ProviderSafetyStat{} = stat ->
+        %{
+          total_requests: stat.total_requests,
+          successful_requests: stat.successful_requests,
+          failed_requests: stat.failed_requests,
+          success_rate: Decimal.to_float(stat.success_rate),
+          avg_generation_time_ms: stat.avg_generation_time_ms,
+          last_incident_at: stat.last_incident_at
+        }
+      nil ->
+        # Fallback: compute on the fly if no cached stat exists
+        cutoff_date = DateTime.utc_now() |> DateTime.add(-days, :day)
+
+        total_requests = Repo.aggregate(
+          from(mu in ModelUsage,
+            join: m in Model, on: mu.model_id == m.id,
+            where: m.provider_id == ^provider_id and mu.inserted_at >= ^cutoff_date
+          ),
+          :count
+        )
+
+        successful_requests = Repo.aggregate(
+          from(mu in ModelUsage,
+            join: m in Model, on: mu.model_id == m.id,
+            where: m.provider_id == ^provider_id and mu.inserted_at >= ^cutoff_date and mu.success == true
+          ),
+          :count
+        )
+
+        avg_generation_time_ms = Repo.aggregate(
+          from(mu in ModelUsage,
+            join: m in Model, on: mu.model_id == m.id,
+            where: m.provider_id == ^provider_id and mu.inserted_at >= ^cutoff_date and mu.success == true
+          ),
+          :avg,
+          :generation_time_ms
+        )
+
+        last_incident_at = Repo.one(
+          from(mu in ModelUsage,
+            join: m in Model, on: mu.model_id == m.id,
+            where: m.provider_id == ^provider_id and mu.inserted_at >= ^cutoff_date and mu.success == false,
+            select: max(mu.inserted_at)
+          )
+        )
+
+        failed_requests = max(total_requests - successful_requests, 0)
+        success_rate = if total_requests > 0, do: successful_requests / total_requests, else: 0.0
+
+        %{
+          total_requests: total_requests,
+          successful_requests: successful_requests,
+          failed_requests: failed_requests,
+          success_rate: success_rate,
+          avg_generation_time_ms: avg_generation_time_ms || 0.0,
+          last_incident_at: last_incident_at
+        }
+    end
+  end
+
+  @doc """
+  Upserts a `ProviderSafetyStat` record for a provider and window.
+  """
+  def upsert_provider_safety_stat(provider_id, days, attrs) do
+    now = DateTime.utc_now()
+    attrs = Map.merge(%{provider_id: provider_id, window_days: days, calculated_at: now}, attrs)
+
+    case Repo.get_by(ProviderSafetyStat, provider_id: provider_id, window_days: days) do
+      nil ->
+        %ProviderSafetyStat{}
+        |> ProviderSafetyStat.changeset(attrs)
+        |> Repo.insert()
+
+      %ProviderSafetyStat{} = stat ->
+        stat
+        |> ProviderSafetyStat.changeset(attrs)
+        |> Repo.update()
+    end
+  end
+
+  @doc """
+  Recomputes safety stats for a provider for a window and upserts them.
+  """
+  def recompute_and_upsert_provider_safety_stat(provider_id, days \\ 30) do
+    cutoff_date = DateTime.utc_now() |> DateTime.add(-days, :day)
+
+    total_requests = Repo.aggregate(
+      from(mu in ModelUsage,
+        join: m in Model, on: mu.model_id == m.id,
+        where: m.provider_id == ^provider_id and mu.inserted_at >= ^cutoff_date
+      ),
+      :count
+    )
+
+    successful_requests = Repo.aggregate(
+      from(mu in ModelUsage,
+        join: m in Model, on: mu.model_id == m.id,
+        where: m.provider_id == ^provider_id and mu.inserted_at >= ^cutoff_date and mu.success == true
+      ),
+      :count
+    )
+
+    avg_generation_time_ms = Repo.aggregate(
+      from(mu in ModelUsage,
+        join: m in Model, on: mu.model_id == m.id,
+        where: m.provider_id == ^provider_id and mu.inserted_at >= ^cutoff_date and mu.success == true
+      ),
+      :avg,
+      :generation_time_ms
+    ) || 0
+
+    last_incident_at = Repo.one(
+      from(mu in ModelUsage,
+        join: m in Model, on: mu.model_id == m.id,
+        where: m.provider_id == ^provider_id and mu.inserted_at >= ^cutoff_date and mu.success == false,
+        select: max(mu.inserted_at)
+      )
+    )
+
+    failed_requests = max(total_requests - successful_requests, 0)
+    success_rate = if total_requests > 0, do: successful_requests / total_requests, else: 0.0
+
+    upsert_provider_safety_stat(provider_id, days, %{
+      total_requests: total_requests,
+      successful_requests: successful_requests,
+      failed_requests: failed_requests,
+      success_rate: success_rate,
+      avg_generation_time_ms: trunc(avg_generation_time_ms),
+      last_incident_at: last_incident_at
+    })
   end
 
   @doc """
