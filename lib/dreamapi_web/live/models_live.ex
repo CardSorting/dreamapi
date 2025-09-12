@@ -422,7 +422,9 @@ defmodule DreamapiWeb.ModelsLive do
                 <!-- Model Header -->
                 <div class="mb-5">
                   <h3 class="font-black text-xl group-hover:text-yellow-600 dark:group-hover:text-yellow-400 transition-colors duration-300 mb-2 leading-tight">
-                    {m.name}
+                    <.link navigate={~p"/models/#{m.id}"} class="hover:underline">
+                      {m.name}
+                    </.link>
                   </h3>
                   <p class="text-sm text-base-content/60 font-medium">
                     {m.provider.name}

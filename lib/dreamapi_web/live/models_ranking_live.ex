@@ -67,11 +67,6 @@ defmodule DreamapiWeb.ModelsRankingLive do
     {:noreply, put_flash(socket, :info, "Model bookmarked! 🔖")}
   end
 
-  @impl true
-  def handle_event("view_model", %{"model_id" => model_id}, socket) do
-    # Navigate to model details page
-    {:noreply, push_navigate(socket, to: ~p"/models/#{model_id}")}
-  end
 
   # Helper function to apply sorting based on the sort_by parameter
   defp apply_sorting(models, sort_by) do
@@ -427,7 +422,11 @@ defmodule DreamapiWeb.ModelsRankingLive do
                         🎨
                       </div>
                       <div>
-                        <h3 class="font-black text-lg mb-0.5">{model.name}</h3>
+                        <h3 class="font-black text-lg mb-0.5">
+                          <.link navigate={~p"/models/#{model.id}"} class="hover:underline">
+                            {model.name}
+                          </.link>
+                        </h3>
                         <p class="text-xs text-base-content/60 font-medium">{model.provider.name}</p>
                       </div>
                     </div>
@@ -601,13 +600,12 @@ defmodule DreamapiWeb.ModelsRankingLive do
                         🎨
                       </div>
                       <div class="min-w-0 flex-1">
-                        <button 
-                          phx-click="view_model" 
-                          phx-value-model_id={model.id}
-                          class="min-h-[44px] px-2 py-2 text-sm font-bold text-base-content group-hover:text-yellow-600 transition-colors truncate text-left hover:underline touch-manipulation rounded-lg hover:bg-base-200/50 active:bg-base-200"
+                        <.link 
+                          navigate={~p"/models/#{model.id}"}
+                          class="block min-h-[44px] px-2 py-2 text-sm font-bold text-base-content group-hover:text-yellow-600 transition-colors truncate text-left hover:underline touch-manipulation rounded-lg hover:bg-base-200/50 active:bg-base-200"
                         >
                           {model.name}
-                        </button>
+                        </.link>
                         <div class="text-xs text-base-content/60 truncate px-2">{model.notes}</div>
                       </div>
                     </div>
