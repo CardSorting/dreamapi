@@ -412,7 +412,7 @@ defmodule DreamapiWeb.ModelPlaygroundLive do
                             </span>
                             <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-base-300 text-base-content/80" title="Average generation time (successful)">
                               <.icon name="hero-bolt" class="size-3 mr-1" />
-                              {Float.round(@provider_safety.avg_generation_time_ms || 0.0, 0)}ms
+                              {trunc(@provider_safety.avg_generation_time_ms || 0)}ms
                             </span>
                             <span :if={(@provider_safety.failed_requests || 0) > 0} class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-red-500/10 text-red-600" title="Failed requests over last 30d">
                               <.icon name="hero-exclamation-triangle" class="size-3 mr-1" />
