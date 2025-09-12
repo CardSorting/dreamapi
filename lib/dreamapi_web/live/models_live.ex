@@ -3,6 +3,16 @@ defmodule DreamapiWeb.ModelsLive do
 
   alias Dreamapi.Models
 
+  # Helper functions for formatting
+  defp format_rating(nil), do: "0.0"
+  defp format_rating(rating) when is_struct(rating, Decimal) do
+    rating |> Decimal.to_float() |> Float.round(1) |> to_string()
+  end
+  defp format_rating(rating) when is_float(rating) do
+    Float.round(rating, 1) |> to_string()
+  end
+  defp format_rating(rating), do: "#{rating}"
+
   @impl true
   def mount(_params, _session, socket) do
     models = Models.list_models()
@@ -23,7 +33,7 @@ defmodule DreamapiWeb.ModelsLive do
     filtered =
       Enum.filter(socket.assigns.models, fn m ->
         String.contains?(String.downcase(m.name), q) or
-          String.contains?(String.downcase(m.provider), q)
+          String.contains?(String.downcase(m.provider.name), q)
       end)
 
     sorted_models = apply_sorting(filtered, socket.assigns.sort_by)
@@ -181,7 +191,7 @@ defmodule DreamapiWeb.ModelsLive do
             </div>
             <div class="text-center">
               <div class="text-2xl font-bold text-blue-600">
-                {Float.round(Enum.sum(Enum.map(@models, & &1.rating)) / length(@models), 1)}
+                {Float.round(Enum.sum(Enum.map(@models, & Decimal.to_float(&1.rating))) / length(@models), 1)}
               </div>
               <div class="text-sm text-base-content/60">Avg Rating</div>
             </div>
@@ -346,7 +356,7 @@ defmodule DreamapiWeb.ModelsLive do
                 <!-- Placeholder/Example Image -->
                 <div class="absolute inset-0 flex items-center justify-center">
                   <div class="text-7xl opacity-40 group-hover:opacity-60 group-hover:scale-110 transition-all duration-500">
-                    <%= case String.downcase(m.provider) do %>
+                    <%= case String.downcase(m.provider.name) do %>
                       <% "openai" -> %>
                         <div class="text-center">
                           <div class="text-7xl mb-3 group-hover:animate-bounce">🎭</div>
@@ -415,7 +425,7 @@ defmodule DreamapiWeb.ModelsLive do
                     {m.name}
                   </h3>
                   <p class="text-sm text-base-content/60 font-medium">
-                    {m.provider}
+                    {m.provider.name}
                   </p>
                 </div>
                 
@@ -456,7 +466,7 @@ defmodule DreamapiWeb.ModelsLive do
                     </div>
                     <div class="flex items-center gap-1 px-2 py-1 rounded-lg bg-gradient-to-r from-yellow-400/20 to-amber-500/20">
                       <.icon name="hero-star" class="size-3 text-yellow-500" />
-                      <span class="text-xs font-bold text-yellow-700 dark:text-yellow-300">{m.rating}</span>
+                      <span class="text-xs font-bold text-yellow-700 dark:text-yellow-300">{format_rating(m.rating)}</span>
                     </div>
                   </div>
                 </div>

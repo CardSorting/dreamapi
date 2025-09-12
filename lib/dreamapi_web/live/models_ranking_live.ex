@@ -3,6 +3,16 @@ defmodule DreamapiWeb.ModelsRankingLive do
 
   alias Dreamapi.Models
 
+  # Helper functions for formatting
+  defp format_rating(nil), do: "0.0"
+  defp format_rating(rating) when is_struct(rating, Decimal) do
+    rating |> Decimal.to_float() |> Float.round(1) |> to_string()
+  end
+  defp format_rating(rating) when is_float(rating) do
+    Float.round(rating, 1) |> to_string()
+  end
+  defp format_rating(rating), do: "#{rating}"
+
   @impl true
   def mount(_params, _session, socket) do
     models = Models.list_models_by_ranking()
@@ -23,7 +33,7 @@ defmodule DreamapiWeb.ModelsRankingLive do
     filtered =
       Enum.filter(socket.assigns.models, fn m ->
         String.contains?(String.downcase(m.name), q) or
-          String.contains?(String.downcase(m.provider), q)
+          String.contains?(String.downcase(m.provider.name), q)
       end)
 
     sorted_models = apply_sorting(filtered, socket.assigns.sort_by)
@@ -229,7 +239,7 @@ defmodule DreamapiWeb.ModelsRankingLive do
                 <span class="text-xs font-semibold text-base-content/60 uppercase tracking-wide">Rating</span>
               </div>
               <div class="text-lg font-bold text-blue-600">
-                {Float.round(Enum.sum(Enum.map(@models, & &1.rating)) / length(@models), 1)}
+                {Float.round(Enum.sum(Enum.map(@models, & Decimal.to_float(&1.rating))) / length(@models), 1)}
               </div>
             </div>
           </div>
@@ -438,7 +448,7 @@ defmodule DreamapiWeb.ModelsRankingLive do
                         <.icon name="hero-star" class="size-3 text-yellow-500" />
                         <span class="text-xs font-medium text-base-content/70">Rating</span>
                       </div>
-                      <span class="text-sm font-bold text-base-content">{model.rating}/5</span>
+                      <span class="text-sm font-bold text-base-content">{format_rating(model.rating)}/5</span>
                     </div>
                     
                     <div class="flex items-center justify-between p-2 rounded-lg bg-base-200/50">
@@ -615,7 +625,7 @@ defmodule DreamapiWeb.ModelsRankingLive do
                   <td class="px-4 py-3 whitespace-nowrap">
                     <div class="flex items-center gap-1">
                       <.icon name="hero-star" class="size-3 text-yellow-500" />
-                      <span class="text-sm font-bold text-base-content">{model.rating}</span>
+                      <span class="text-sm font-bold text-base-content">{format_rating(model.rating)}</span>
                     </div>
                     <div class="text-xs text-base-content/60">{Float.round(model.user_retention * 100, 0)}% retention</div>
                   </td>
