@@ -261,11 +261,17 @@ defmodule DreamapiWeb.ModelsRankingLive do
                   name="q" 
                   value={@query}
                   placeholder="Search models or providers..."
-                  class="w-full pl-10 pr-4 py-3 rounded-xl bg-base-200 border border-base-content/10 focus:border-yellow-500/50 focus:ring-2 focus:ring-yellow-500/20 transition-all duration-300 placeholder-base-content/40"
+                  class="w-full pl-10 pr-12 py-4 rounded-xl bg-base-200 border border-base-content/10 focus:border-yellow-500/50 focus:ring-2 focus:ring-yellow-500/20 transition-all duration-300 placeholder-base-content/40 text-base touch-manipulation"
                 />
                 <div :if={@query != ""} class="absolute inset-y-0 right-0 pr-3 flex items-center">
-                  <button type="button" phx-click="search" phx-value-q="" class="text-base-content/40 hover:text-base-content transition-colors">
-                    <.icon name="hero-x-mark" class="size-4" />
+                  <button 
+                    type="button" 
+                    phx-click="search" 
+                    phx-value-q="" 
+                    class="min-h-[44px] min-w-[44px] p-2 text-base-content/40 hover:text-base-content active:text-base-content/60 transition-colors rounded-lg hover:bg-base-300/50 touch-manipulation"
+                    title="Clear search"
+                  >
+                    <.icon name="hero-x-mark" class="size-5" />
                   </button>
                 </div>
               </div>
@@ -274,14 +280,14 @@ defmodule DreamapiWeb.ModelsRankingLive do
             <!-- Quick Filters and Sort -->
             <div class="flex flex-col lg:flex-row lg:items-center gap-4">
               <!-- Quick Filters -->
-              <div class="flex items-center gap-2">
+              <div class="flex items-center gap-3">
                 <span class="text-sm text-base-content/60 mr-2">Quick filters:</span>
                 <button 
                   phx-click="search" 
                   phx-value-q=""
                   class={[
-                    "px-3 py-1.5 text-xs rounded-lg transition-colors",
-                    if(@query == "", do: "bg-yellow-500 text-white", else: "bg-base-200 hover:bg-base-300")
+                    "min-h-[44px] px-4 py-2.5 text-sm rounded-lg transition-colors touch-manipulation",
+                    if(@query == "", do: "bg-yellow-500 text-white", else: "bg-base-200 hover:bg-base-300 active:bg-base-400")
                   ]}
                 >
                   All
@@ -290,8 +296,8 @@ defmodule DreamapiWeb.ModelsRankingLive do
                   phx-click="search" 
                   phx-value-q="openai"
                   class={[
-                    "px-3 py-1.5 text-xs rounded-lg transition-colors",
-                    if(@query == "openai", do: "bg-yellow-500 text-white", else: "bg-base-200 hover:bg-base-300")
+                    "min-h-[44px] px-4 py-2.5 text-sm rounded-lg transition-colors touch-manipulation",
+                    if(@query == "openai", do: "bg-yellow-500 text-white", else: "bg-base-200 hover:bg-base-300 active:bg-base-400")
                   ]}
                 >
                   OpenAI
@@ -300,8 +306,8 @@ defmodule DreamapiWeb.ModelsRankingLive do
                   phx-click="search" 
                   phx-value-q="stability"
                   class={[
-                    "px-3 py-1.5 text-xs rounded-lg transition-colors",
-                    if(@query == "stability", do: "bg-yellow-500 text-white", else: "bg-base-200 hover:bg-base-300")
+                    "min-h-[44px] px-4 py-2.5 text-sm rounded-lg transition-colors touch-manipulation",
+                    if(@query == "stability", do: "bg-yellow-500 text-white", else: "bg-base-200 hover:bg-base-300 active:bg-base-400")
                   ]}
                 >
                   Stability
@@ -309,50 +315,50 @@ defmodule DreamapiWeb.ModelsRankingLive do
               </div>
               
               <!-- Sort Options -->
-              <div class="flex items-center gap-2">
+              <div class="flex items-center gap-3">
                 <span class="text-sm text-base-content/60 mr-2">Sort by:</span>
                 <button 
                   phx-click="sort" 
                   phx-value-sort_by="ranking"
                   class={[
-                    "px-3 py-1.5 text-xs rounded-lg transition-colors flex items-center gap-1",
-                    if(@sort_by == "ranking", do: "bg-yellow-500 text-white", else: "bg-base-200 hover:bg-base-300")
+                    "min-h-[44px] px-4 py-2.5 text-sm rounded-lg transition-colors flex items-center gap-2 touch-manipulation",
+                    if(@sort_by == "ranking", do: "bg-yellow-500 text-white", else: "bg-base-200 hover:bg-base-300 active:bg-base-400")
                   ]}
                 >
-                  <.icon name="hero-trophy" class="size-3" />
+                  <.icon name="hero-trophy" class="size-4" />
                   Overall
                 </button>
                 <button 
                   phx-click="sort" 
                   phx-value-sort_by="weekly_usage"
                   class={[
-                    "px-3 py-1.5 text-xs rounded-lg transition-colors flex items-center gap-1",
-                    if(@sort_by == "weekly_usage", do: "bg-yellow-500 text-white", else: "bg-base-200 hover:bg-base-300")
+                    "min-h-[44px] px-4 py-2.5 text-sm rounded-lg transition-colors flex items-center gap-2 touch-manipulation",
+                    if(@sort_by == "weekly_usage", do: "bg-yellow-500 text-white", else: "bg-base-200 hover:bg-base-300 active:bg-base-400")
                   ]}
                 >
-                  <.icon name="hero-chart-bar" class="size-3" />
+                  <.icon name="hero-chart-bar" class="size-4" />
                   This Week
                 </button>
                 <button 
                   phx-click="sort" 
                   phx-value-sort_by="retention"
                   class={[
-                    "px-3 py-1.5 text-xs rounded-lg transition-colors flex items-center gap-1",
-                    if(@sort_by == "retention", do: "bg-yellow-500 text-white", else: "bg-base-200 hover:bg-base-300")
+                    "min-h-[44px] px-4 py-2.5 text-sm rounded-lg transition-colors flex items-center gap-2 touch-manipulation",
+                    if(@sort_by == "retention", do: "bg-yellow-500 text-white", else: "bg-base-200 hover:bg-base-300 active:bg-base-400")
                   ]}
                 >
-                  <.icon name="hero-arrow-trending-up" class="size-3" />
+                  <.icon name="hero-arrow-trending-up" class="size-4" />
                   Retention
                 </button>
                 <button 
                   phx-click="sort" 
                   phx-value-sort_by="trending"
                   class={[
-                    "px-3 py-1.5 text-xs rounded-lg transition-colors flex items-center gap-1",
-                    if(@sort_by == "trending", do: "bg-yellow-500 text-white", else: "bg-base-200 hover:bg-base-300")
+                    "min-h-[44px] px-4 py-2.5 text-sm rounded-lg transition-colors flex items-center gap-2 touch-manipulation",
+                    if(@sort_by == "trending", do: "bg-yellow-500 text-white", else: "bg-base-200 hover:bg-base-300 active:bg-base-400")
                   ]}
                 >
-                  <.icon name="hero-fire" class="size-3" />
+                  <.icon name="hero-fire" class="size-4" />
                   Trending
                 </button>
               </div>
@@ -376,7 +382,7 @@ defmodule DreamapiWeb.ModelsRankingLive do
             <div :for={{model, index} <- Enum.with_index(Models.get_top_models(3), 1)} class="relative group">
               <!-- Compact Top Model Card -->
               <div class={[
-                "relative rounded-2xl overflow-hidden cursor-pointer transform transition-all duration-300 hover:scale-[1.02] hover:-translate-y-1",
+                "relative rounded-2xl overflow-hidden cursor-pointer transform transition-all duration-300 hover:scale-[1.02] hover:-translate-y-1 active:scale-[0.98] touch-manipulation",
                 "bg-gradient-to-br from-base-100 to-base-200 border-2 shadow-lg hover:shadow-xl",
                 case index do
                   1 -> "border-yellow-400/30 hover:border-yellow-400/50"
@@ -449,16 +455,12 @@ defmodule DreamapiWeb.ModelsRankingLive do
                     <.button 
                       navigate={~p"/models/#{model.id}"} 
                       variant="primary" 
-                      class={[
-                        "w-full py-2 rounded-lg text-sm font-bold transition-all duration-300",
-                        case index do
-                          1 -> "bg-gradient-to-r from-yellow-500 to-amber-500 hover:from-yellow-600 hover:to-amber-600"
-                          2 -> "bg-gradient-to-r from-gray-500 to-gray-600 hover:from-gray-600 hover:to-gray-700"
-                          3 -> "bg-gradient-to-r from-amber-600 to-orange-500 hover:from-amber-700 hover:to-orange-600"
-                        end
-                      ]}
+                      class="w-full min-h-[48px] py-3 px-6 rounded-xl text-base font-bold transition-all duration-300 touch-manipulation"
                     >
-                      View Details
+                      <span class="flex items-center justify-center gap-2">
+                        View Details
+                        <.icon name="hero-arrow-right" class="size-4" />
+                      </span>
                     </.button>
                   </div>
                 </div>
@@ -551,7 +553,7 @@ defmodule DreamapiWeb.ModelsRankingLive do
                 </tr>
               </thead>
               <tbody class="divide-y divide-base-content/10">
-                <tr :for={{model, index} <- Enum.with_index(@filtered_models, 1)} class="hover:bg-base-200/50 transition-colors group">
+                <tr :for={{model, index} <- Enum.with_index(@filtered_models, 1)} class="hover:bg-base-200/50 active:bg-base-200/70 transition-colors group touch-manipulation">
                   <td class="px-4 py-3 whitespace-nowrap">
                     <div class="flex items-center gap-2">
                       <div class={[
@@ -590,11 +592,11 @@ defmodule DreamapiWeb.ModelsRankingLive do
                         <button 
                           phx-click="view_model" 
                           phx-value-model_id={model.id}
-                          class="text-sm font-bold text-base-content group-hover:text-yellow-600 transition-colors truncate text-left hover:underline"
+                          class="min-h-[44px] px-2 py-2 text-sm font-bold text-base-content group-hover:text-yellow-600 transition-colors truncate text-left hover:underline touch-manipulation rounded-lg hover:bg-base-200/50 active:bg-base-200"
                         >
                           {model.name}
                         </button>
-                        <div class="text-xs text-base-content/60 truncate">{model.notes}</div>
+                        <div class="text-xs text-base-content/60 truncate px-2">{model.notes}</div>
                       </div>
                     </div>
                   </td>
@@ -630,29 +632,29 @@ defmodule DreamapiWeb.ModelsRankingLive do
                     </div>
                   </td>
                   <td class="px-4 py-3 whitespace-nowrap text-sm font-medium">
-                    <div class="flex items-center gap-1">
+                    <div class="flex items-center gap-2">
                       <.button 
                         navigate={~p"/models/#{model.id}"} 
                         variant="primary" 
-                        class="px-3 py-1.5 text-xs font-bold rounded-md"
+                        class="min-h-[44px] px-6 py-2.5 text-sm font-bold rounded-lg touch-manipulation"
                       >
                         View
                       </.button>
                       <button 
                         phx-click="like_model" 
                         phx-value-model_id={model.id}
-                        class="p-1.5 rounded-md hover:bg-red-100 transition-colors"
+                        class="min-h-[44px] min-w-[44px] p-2.5 rounded-lg hover:bg-red-100 active:bg-red-200 transition-colors touch-manipulation"
                         title="Like this model"
                       >
-                        <.icon name="hero-heart" class="size-3 text-base-content/60 hover:text-red-500 transition-colors" />
+                        <.icon name="hero-heart" class="size-4 text-base-content/60 hover:text-red-500 active:text-red-600 transition-colors" />
                       </button>
                       <button 
                         phx-click="bookmark_model" 
                         phx-value-model_id={model.id}
-                        class="p-1.5 rounded-md hover:bg-yellow-100 transition-colors"
+                        class="min-h-[44px] min-w-[44px] p-2.5 rounded-lg hover:bg-yellow-100 active:bg-yellow-200 transition-colors touch-manipulation"
                         title="Bookmark this model"
                       >
-                        <.icon name="hero-bookmark" class="size-3 text-base-content/60 hover:text-yellow-500 transition-colors" />
+                        <.icon name="hero-bookmark" class="size-4 text-base-content/60 hover:text-yellow-500 active:text-yellow-600 transition-colors" />
                       </button>
                     </div>
                   </td>
@@ -672,7 +674,7 @@ defmodule DreamapiWeb.ModelsRankingLive do
           <button 
             phx-click="search" 
             phx-value-q=""
-            class="btn btn-primary px-6 py-2 rounded-lg text-sm"
+            class="btn btn-primary min-h-[48px] px-8 py-3 rounded-lg text-base font-semibold touch-manipulation"
           >
             Show All Models
           </button>
