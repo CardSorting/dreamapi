@@ -197,3 +197,64 @@ Models.create_model!(%{
   user_retention: Decimal.new("0.45"),
   sort_order: 6
 })
+
+# Seed provider safety stats for all providers
+IO.puts("Seeding provider safety stats...")
+
+providers = [openai_provider, black_forest_provider, stability_provider, playground_provider, sber_provider]
+
+Enum.each(providers, fn provider ->
+  # Create realistic safety stats based on provider characteristics
+  stats = case provider.name do
+    "OpenAI" ->
+      %{
+        total_requests: 25000,
+        successful_requests: 24850,
+        failed_requests: 150,
+        success_rate: 0.994,
+        avg_generation_time_ms: 3200,
+        last_incident_at: ~U[2024-01-10 14:30:00Z]
+      }
+    "Black Forest Labs" ->
+      %{
+        total_requests: 18000,
+        successful_requests: 17910,
+        failed_requests: 90,
+        success_rate: 0.995,
+        avg_generation_time_ms: 2800,
+        last_incident_at: ~U[2024-01-08 09:15:00Z]
+      }
+    "Stability AI" ->
+      %{
+        total_requests: 15000,
+        successful_requests: 14820,
+        failed_requests: 180,
+        success_rate: 0.988,
+        avg_generation_time_ms: 4500,
+        last_incident_at: ~U[2024-01-12 16:45:00Z]
+      }
+    "Playground" ->
+      %{
+        total_requests: 8000,
+        successful_requests: 7920,
+        failed_requests: 80,
+        success_rate: 0.99,
+        avg_generation_time_ms: 3800,
+        last_incident_at: ~U[2024-01-05 11:20:00Z]
+      }
+    "Sber AI" ->
+      %{
+        total_requests: 5000,
+        successful_requests: 4850,
+        failed_requests: 150,
+        success_rate: 0.97,
+        avg_generation_time_ms: 5200,
+        last_incident_at: ~U[2024-01-14 13:10:00Z]
+      }
+  end
+
+  Models.upsert_provider_safety_stat(provider.id, 30, stats)
+  IO.puts("  ✓ Seeded safety stats for #{provider.name}")
+end)
+
+IO.puts("Provider safety stats seeding completed!")
