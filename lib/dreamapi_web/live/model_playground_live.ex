@@ -10,10 +10,7 @@ defmodule DreamapiWeb.ModelPlaygroundLive do
     provider_usage = if provider, do: Models.get_provider_usage(provider.id), else: 0
     # Ensure a cached stat exists; fallback to on-the-fly if needed
     provider_safety = if provider do
-      case Models.get_provider_safety_stats(provider.id) do
-        %{total_requests: 0} = stat -> stat
-        stat when is_map(stat) -> stat
-      end
+      Models.get_provider_safety_stats(provider.id)
     else
       %{success_rate: 0.0, avg_generation_time_ms: 0.0, failed_requests: 0, total_requests: 0, last_incident_at: nil}
     end
@@ -408,20 +405,20 @@ defmodule DreamapiWeb.ModelPlaygroundLive do
                           <div class="flex items-center gap-2">
                             <span class={[
                               "inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold",
-                              if(@provider_safety.success_rate >= 0.98, do: "bg-green-500/10 text-green-600", else: if(@provider_safety.success_rate >= 0.95, do: "bg-yellow-500/10 text-yellow-700", else: "bg-red-500/10 text-red-600"))
+                              if((@provider_safety.success_rate || 0.0) >= 0.98, do: "bg-green-500/10 text-green-600", else: if((@provider_safety.success_rate || 0.0) >= 0.95, do: "bg-yellow-500/10 text-yellow-700", else: "bg-red-500/10 text-red-600"))
                             ]} title={"Success rate over last 30d"}>
                               <.icon name="hero-shield-check" class="size-3 mr-1" />
-                              {Float.round(@provider_safety.success_rate * 100, 1)}%
+                              {Float.round((@provider_safety.success_rate || 0.0) * 100, 1)}%
                             </span>
                             <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-base-300 text-base-content/80" title="Average generation time (successful)">
                               <.icon name="hero-bolt" class="size-3 mr-1" />
                               {Float.round(@provider_safety.avg_generation_time_ms || 0.0, 0)}ms
                             </span>
-                            <span :if={@provider_safety.failed_requests > 0} class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-red-500/10 text-red-600" title="Failed requests over last 30d">
+                            <span :if={(@provider_safety.failed_requests || 0) > 0} class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-red-500/10 text-red-600" title="Failed requests over last 30d">
                               <.icon name="hero-exclamation-triangle" class="size-3 mr-1" />
-                              {@provider_safety.failed_requests} incidents
+                              {@provider_safety.failed_requests || 0} incidents
                             </span>
-                            <span :if={@provider_safety.failed_requests == 0} class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-green-500/10 text-green-600" title="No incidents over last 30d">
+                            <span :if={(@provider_safety.failed_requests || 0) == 0} class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-green-500/10 text-green-600" title="No incidents over last 30d">
                               <.icon name="hero-check-circle" class="size-3 mr-1" />
                               No incidents
                             </span>
