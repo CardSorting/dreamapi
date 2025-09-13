@@ -5,15 +5,16 @@ defmodule DreamapiWeb.ModelDownloadLive do
 
   @impl true
   def mount(%{"slug" => slug}, _session, socket) do
-    case Models.get_model_with_files!(slug) do
-      nil ->
+    try do
+      model = Models.get_model_with_files!(slug)
+      latest_version = get_latest_version(model)
+      
+      if latest_version == nil do
         {:ok, 
          socket
-         |> put_flash(:error, "Model not found")
+         |> put_flash(:error, "No versions available for this model")
          |> redirect(to: ~p"/models")}
-
-      model ->
-        latest_version = get_latest_version(model)
+      else
         download_stats = Models.get_model_download_stats(model.id)
         total_downloads = Models.get_model_total_downloads(model.id)
 
@@ -26,6 +27,13 @@ defmodule DreamapiWeb.ModelDownloadLive do
            total_downloads: total_downloads,
            show_all_versions: false
          )}
+      end
+    rescue
+      Ecto.NoResultsError ->
+        {:ok, 
+         socket
+         |> put_flash(:error, "Model not found")
+         |> redirect(to: ~p"/models")}
     end
   end
 

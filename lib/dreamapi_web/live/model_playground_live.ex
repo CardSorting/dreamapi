@@ -99,16 +99,16 @@ defmodule DreamapiWeb.ModelPlaygroundLive do
                 <div class="flex items-center gap-4 text-lg text-base-content/70">
                   <span class="font-semibold">{@provider && @provider.name || "Unknown Provider"}</span>
                   <span>•</span>
-                  <span>{@model && @model.kind || ""}</span>
+                  <span>{@model && @model.category || ""}</span>
                   <span>•</span>
                   <div class="flex items-center gap-2">
                     <span class="text-sm font-mono bg-base-200 px-2 py-1 rounded">
-                      {@model && @model.external_id || "N/A"}
+                      {@model && @model.slug || "N/A"}
                     </span>
                     <button 
                       phx-click="copy_model_id" 
-                      phx-value-model_id={@model && @model.external_id}
-                      onclick={"window.copyToClipboard('#{@model && @model.external_id}')"}
+                      phx-value-model_id={@model && @model.slug}
+                      onclick={"window.copyToClipboard('#{@model && @model.slug}')"}
                       class="p-1.5 rounded-lg hover:bg-base-200 transition-all duration-200 group"
                       title="Copy Model ID to clipboard"
                     >
@@ -307,11 +307,11 @@ defmodule DreamapiWeb.ModelPlaygroundLive do
               </div>
               <div class="space-y-3">
                 <div class="text-sm font-bold text-base-content/60 uppercase tracking-wide">Type</div>
-                <div class="text-xl font-semibold text-base-content">{@model && @model.kind || "Unknown"}</div>
+                <div class="text-xl font-semibold text-base-content">{@model && @model.category || "Unknown"}</div>
               </div>
               <div class="space-y-3">
                 <div class="text-sm font-bold text-base-content/60 uppercase tracking-wide">External ID</div>
-                <div class="text-xl font-semibold text-base-content font-mono bg-base-300 px-3 py-2 rounded-lg">{@model && @model.external_id || "N/A"}</div>
+                <div class="text-xl font-semibold text-base-content font-mono bg-base-300 px-3 py-2 rounded-lg">{@model && @model.slug || "N/A"}</div>
               </div>
             </div>
 

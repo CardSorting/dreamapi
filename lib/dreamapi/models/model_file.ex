@@ -59,6 +59,7 @@ defmodule Dreamapi.Models.ModelFile do
   @doc """
   Format file size in human readable format.
   """
+  def format_file_size(nil), do: "N/A"
   def format_file_size(size) when is_integer(size) do
     cond do
       size >= 1_000_000_000 -> "#{Float.round(size / 1_000_000_000, 1)} GB"

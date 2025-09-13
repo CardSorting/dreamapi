@@ -123,7 +123,7 @@ defmodule DreamapiWeb.Api.DownloadController do
   Gets model file information.
   """
   def file_info(conn, %{"filename" => filename}) do
-    case Models.get_model_file_by_filename(filename) do
+    case Models.get_model_file_for_download(filename) do
       nil ->
         conn
         |> put_status(:not_found)

@@ -25,15 +25,18 @@ Accounts.create_user(%{
   age: 25
 })
 
-# Create AI model providers
-openai_provider = Models.create_provider!(%{
+# Create AI model providers (or get existing ones)
+openai_provider = case Models.create_provider(%{
   name: "OpenAI",
   description: "Leading AI research company focused on artificial general intelligence",
   website_url: "https://openai.com",
   api_documentation_url: "https://platform.openai.com/docs",
   logo_url: "https://openai.com/content/images/2023/05/openai-logo.png",
   sort_order: 1
-})
+}) do
+  {:ok, provider} -> provider
+  {:error, _} -> Dreamapi.Repo.get_by!(Dreamapi.Models.Provider, name: "OpenAI")
+end
 
 black_forest_provider = Models.create_provider!(%{
   name: "Black Forest Labs",

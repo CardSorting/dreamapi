@@ -159,22 +159,6 @@ defmodule Dreamapi.Models do
   def get_model!(id), do: Repo.get!(Model, id) |> Repo.preload(:provider)
 
   @doc """
-  Gets a model by external_id.
-
-  ## Examples
-
-      iex> get_model_by_external_id("dalle-3")
-      %Model{}
-
-      iex> get_model_by_external_id("nonexistent")
-      nil
-
-  """
-  def get_model_by_external_id(external_id) do
-    Repo.get_by(Model, external_id: external_id) |> Repo.preload(:provider)
-  end
-
-  @doc """
   Gets a model by slug.
 
   ## Examples
@@ -720,10 +704,10 @@ defmodule Dreamapi.Models do
   end
 
   @doc """
-  Gets a model by external_id (for backward compatibility).
+  Gets a model by slug (for backward compatibility).
   """
-  def get_model(external_id) do
-    get_model_by_external_id(external_id)
+  def get_model(slug) do
+    get_model_by_slug(slug)
   end
 
   # Private helper functions

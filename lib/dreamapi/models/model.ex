@@ -129,6 +129,7 @@ defmodule Dreamapi.Models.Model do
   @doc """
   Format total model size in human readable format.
   """
+  def format_total_size(nil), do: "N/A"
   def format_total_size(size) when is_integer(size) do
     cond do
       size >= 1_000_000_000 -> "#{Float.round(size / 1_000_000_000, 1)} GB"
