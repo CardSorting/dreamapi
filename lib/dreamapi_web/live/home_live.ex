@@ -4,15 +4,16 @@ defmodule DreamapiWeb.HomeLive do
   @impl true
   def mount(_params, _session, socket) do
     curl_snippet = """
-    curl -X POST \
-      https://api.dreambees.art/v1/images/generations \
-      -H "Authorization: Bearer $API_KEY" \
-      -H "Content-Type: application/json" \
-      -d '{
-        "model": "gpt-image-1",
-        "prompt": "a lighthouse at golden hour, cinematic",
-        "size": "1024x1024"
-      }'
+    # Download a model
+    curl -L -o model.zip \\
+      https://dreambees.art/api/models/stable-diffusion-v1.5/1.0.0/download
+    
+    # Or download a specific file
+    curl -L -o model.safetensors \\
+      https://dreambees.art/api/models/download/stable-diffusion-v1.5.safetensors
+    
+    # Get model information
+    curl https://dreambees.art/api/models/files/model.safetensors/info
     """
 
     {:ok, assign(socket, curl_snippet: curl_snippet)}
@@ -121,10 +122,10 @@ defmodule DreamapiWeb.HomeLive do
           
           <!-- Enhanced Subtitle -->
           <p class="text-xl lg:text-3xl text-base-content/80 mb-12 max-w-4xl mx-auto leading-relaxed font-light">
-            The unified API that brings together the world's best AI image generation models.
+            The unified platform for AI model hosting and downloads.
             <br>
             <span class="font-bold bg-gradient-to-r from-yellow-600 to-amber-600 bg-clip-text text-transparent">
-              One endpoint, infinite creativity.
+              Download, deploy, and use the world's best AI models.
             </span>
           </p>
           
@@ -133,7 +134,7 @@ defmodule DreamapiWeb.HomeLive do
             <.button navigate={~p"/models"} variant="primary" class="text-lg px-10 py-5 rounded-2xl shadow-2xl hover:shadow-yellow-500/25 transition-all duration-300 transform hover:scale-105 min-w-[200px] h-14 flex items-center justify-center">
               <span class="flex items-center gap-3">
                 <span class="relative">
-                  Start Dreaming
+                  Browse Models
                   <span class="absolute -top-1 -right-1 w-2 h-2 bg-white rounded-full animate-ping"></span>
                 </span>
                 <.icon name="hero-arrow-right" class="size-6 group-hover:translate-x-1 transition-transform duration-300" />
@@ -141,7 +142,7 @@ defmodule DreamapiWeb.HomeLive do
             </.button>
             <.button navigate={~p"/playground"} class="text-lg px-10 py-5 rounded-2xl border-2 border-base-content/20 hover:border-yellow-500/50 transition-all duration-300 transform hover:scale-105 backdrop-blur-sm min-w-[200px] h-14 flex items-center justify-center">
               <span class="flex items-center gap-3">
-                Try Playground
+                Try Demo
                 <.icon name="hero-play" class="size-6 group-hover:scale-110 transition-transform duration-300" />
               </span>
             </.button>
@@ -230,25 +231,25 @@ defmodule DreamapiWeb.HomeLive do
               </div>
               
               <h3 class="text-2xl font-black mb-4 group-hover:text-yellow-600 dark:group-hover:text-yellow-400 transition-colors duration-500">
-                Multiple Providers
+                Model Library
               </h3>
               <p class="text-base-content/70 leading-relaxed text-lg">
-                Access OpenAI DALL-E, Stability AI, Black Forest Labs, Playground AI, and more through a single, consistent API.
+                Access a curated collection of AI models across multiple frameworks including PyTorch, TensorFlow, ONNX, and Hugging Face.
               </p>
               
               <!-- Feature List -->
               <div class="mt-6 space-y-2">
                 <div class="flex items-center gap-2 text-sm text-base-content/60">
                   <div class="w-1.5 h-1.5 bg-yellow-500 rounded-full"></div>
-                  <span>5+ AI Providers</span>
+                  <span>Multiple Frameworks</span>
                 </div>
                 <div class="flex items-center gap-2 text-sm text-base-content/60">
                   <div class="w-1.5 h-1.5 bg-yellow-500 rounded-full"></div>
-                  <span>Unified Interface</span>
+                  <span>Version Management</span>
                 </div>
                 <div class="flex items-center gap-2 text-sm text-base-content/60">
                   <div class="w-1.5 h-1.5 bg-yellow-500 rounded-full"></div>
-                  <span>Always Available</span>
+                  <span>Fast Downloads</span>
                 </div>
               </div>
             </div>
@@ -271,25 +272,25 @@ defmodule DreamapiWeb.HomeLive do
               </div>
               
               <h3 class="text-2xl font-black mb-4 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors duration-500">
-                Unified Schema
+                Easy Downloads
               </h3>
               <p class="text-base-content/70 leading-relaxed text-lg">
-                One consistent request/response format for prompts, sizes, and outputs across all models. No more provider-specific quirks.
+                Download models with a single click. Get all files, documentation, and examples in organized packages ready for deployment.
               </p>
               
               <!-- Feature List -->
               <div class="mt-6 space-y-2">
                 <div class="flex items-center gap-2 text-sm text-base-content/60">
                   <div class="w-1.5 h-1.5 bg-blue-500 rounded-full"></div>
-                  <span>Consistent API</span>
+                  <span>One-Click Download</span>
                 </div>
                 <div class="flex items-center gap-2 text-sm text-base-content/60">
                   <div class="w-1.5 h-1.5 bg-blue-500 rounded-full"></div>
-                  <span>Easy Integration</span>
+                  <span>Complete Packages</span>
                 </div>
                 <div class="flex items-center gap-2 text-sm text-base-content/60">
                   <div class="w-1.5 h-1.5 bg-blue-500 rounded-full"></div>
-                  <span>Type Safety</span>
+                  <span>Documentation Included</span>
                 </div>
               </div>
             </div>
@@ -312,25 +313,25 @@ defmodule DreamapiWeb.HomeLive do
               </div>
               
               <h3 class="text-2xl font-black mb-4 group-hover:text-green-600 dark:group-hover:text-green-400 transition-colors duration-500">
-                Simple Pricing
+                Free & Open
               </h3>
               <p class="text-base-content/70 leading-relaxed text-lg">
-                Transparent, predictable billing with no hidden costs. Pay for what you use, regardless of the underlying provider.
+                All models are free to download and use. Open source models with clear licensing and community support.
               </p>
               
               <!-- Feature List -->
               <div class="mt-6 space-y-2">
                 <div class="flex items-center gap-2 text-sm text-base-content/60">
                   <div class="w-1.5 h-1.5 bg-green-500 rounded-full"></div>
-                  <span>Pay per Use</span>
+                  <span>Free Downloads</span>
                 </div>
                 <div class="flex items-center gap-2 text-sm text-base-content/60">
                   <div class="w-1.5 h-1.5 bg-green-500 rounded-full"></div>
-                  <span>No Hidden Fees</span>
+                  <span>Open Source</span>
                 </div>
                 <div class="flex items-center gap-2 text-sm text-base-content/60">
                   <div class="w-1.5 h-1.5 bg-green-500 rounded-full"></div>
-                  <span>Volume Discounts</span>
+                  <span>Community Driven</span>
                 </div>
               </div>
             </div>
@@ -358,17 +359,17 @@ defmodule DreamapiWeb.HomeLive do
               
               <h2 class="text-4xl lg:text-6xl font-black leading-tight">
                 <span class="bg-gradient-to-r from-base-content to-base-content/70 bg-clip-text text-transparent">
-                  Get Started
+                  Download
                 </span>
                 <br>
                 <span class="bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 bg-clip-text text-transparent">
-                  in Minutes
+                  & Deploy
                 </span>
               </h2>
               
               <p class="text-xl lg:text-2xl text-base-content/70 leading-relaxed">
-                Our unified API makes it simple to integrate AI image generation into your applications. 
-                Switch between providers without changing your code.
+                Download AI models with a single command. Get complete packages with documentation, 
+                examples, and everything you need to deploy.
               </p>
             </div>
             
@@ -377,21 +378,21 @@ defmodule DreamapiWeb.HomeLive do
                 <div class="flex-shrink-0 w-8 h-8 rounded-full bg-gradient-to-r from-green-500 to-emerald-500 flex items-center justify-center">
                   <.icon name="hero-check" class="size-5 text-white" />
                 </div>
-                <span class="font-semibold text-green-800 dark:text-green-200">Single API endpoint for all providers</span>
+                <span class="font-semibold text-green-800 dark:text-green-200">One-click model downloads</span>
               </div>
               
               <div class="flex items-center gap-4 p-4 rounded-xl bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 border border-blue-200/50 dark:border-blue-800/50">
                 <div class="flex-shrink-0 w-8 h-8 rounded-full bg-gradient-to-r from-blue-500 to-indigo-500 flex items-center justify-center">
                   <.icon name="hero-check" class="size-5 text-white" />
                 </div>
-                <span class="font-semibold text-blue-800 dark:text-blue-200">Consistent request/response format</span>
+                <span class="font-semibold text-blue-800 dark:text-blue-200">Complete model packages</span>
               </div>
               
               <div class="flex items-center gap-4 p-4 rounded-xl bg-gradient-to-r from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20 border border-purple-200/50 dark:border-purple-800/50">
                 <div class="flex-shrink-0 w-8 h-8 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 flex items-center justify-center">
                   <.icon name="hero-check" class="size-5 text-white" />
                 </div>
-                <span class="font-semibold text-purple-800 dark:text-purple-200">Built-in playground for testing</span>
+                <span class="font-semibold text-purple-800 dark:text-purple-200">Documentation and examples included</span>
               </div>
             </div>
             

@@ -64,7 +64,10 @@ defmodule Dreamapi.MixProject do
       {:bandit, "~> 1.5"},
       # Database dependencies
       {:ecto_sql, "~> 3.11"},
-      {:ecto_sqlite3, "~> 0.18"}
+      {:ecto_sqlite3, "~> 0.18"},
+      # File handling dependencies
+      {:mime, "~> 2.0"},
+      {:plug_crypto, "~> 2.0"}
     ]
   end
 

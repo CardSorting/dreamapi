@@ -4,39 +4,28 @@ defmodule DreamapiWeb.ModelsLive do
   alias Dreamapi.Models
 
   # Helper functions for formatting
-  defp format_rating(nil), do: "0.0"
-  defp format_rating(rating) when is_struct(rating, Decimal) do
-    rating |> Decimal.to_float() |> Float.round(1) |> to_string()
-  end
-  defp format_rating(rating) when is_float(rating) do
-    Float.round(rating, 1) |> to_string()
-  end
-  defp format_rating(rating), do: "#{rating}"
 
   @impl true
   def mount(_params, _session, socket) do
-    models = Models.list_models()
+    models = Models.list_hosted_models()
 
     {:ok,
      assign(socket,
        models: models,
        filtered_models: models,
        query: "",
-       sort_by: "ranking"
+       sort_by: "ranking",
+       selected_category: "all",
+       selected_framework: "all",
+       selected_license: "all"
      )}
   end
 
   @impl true
   def handle_event("search", %{"q" => q}, socket) do
     q = String.downcase(String.trim(q || ""))
-
-    filtered =
-      Enum.filter(socket.assigns.models, fn m ->
-        String.contains?(String.downcase(m.name), q) or
-          String.contains?(String.downcase(m.provider.name), q)
-      end)
-
-    sorted_models = apply_sorting(filtered, socket.assigns.sort_by)
+    filtered_models = apply_filters(socket.assigns.models, socket.assigns.selected_category, socket.assigns.selected_framework, socket.assigns.selected_license, q)
+    sorted_models = apply_sorting(filtered_models, socket.assigns.sort_by)
 
     {:noreply, assign(socket, query: q, filtered_models: sorted_models)}
   end
@@ -67,6 +56,58 @@ defmodule DreamapiWeb.ModelsLive do
     {:noreply, put_flash(socket, :info, "Model bookmarked! 🔖")}
   end
 
+  @impl true
+  def handle_event("filter_category", %{"category" => category}, socket) do
+    filtered_models = apply_filters(socket.assigns.models, category, socket.assigns.selected_framework, socket.assigns.selected_license, socket.assigns.query)
+    sorted_models = apply_sorting(filtered_models, socket.assigns.sort_by)
+    
+    {:noreply, assign(socket, selected_category: category, filtered_models: sorted_models)}
+  end
+
+  @impl true
+  def handle_event("filter_framework", %{"framework" => framework}, socket) do
+    filtered_models = apply_filters(socket.assigns.models, socket.assigns.selected_category, framework, socket.assigns.selected_license, socket.assigns.query)
+    sorted_models = apply_sorting(filtered_models, socket.assigns.sort_by)
+    
+    {:noreply, assign(socket, selected_framework: framework, filtered_models: sorted_models)}
+  end
+
+  @impl true
+  def handle_event("filter_license", %{"license" => license}, socket) do
+    filtered_models = apply_filters(socket.assigns.models, socket.assigns.selected_category, socket.assigns.selected_framework, license, socket.assigns.query)
+    sorted_models = apply_sorting(filtered_models, socket.assigns.sort_by)
+    
+    {:noreply, assign(socket, selected_license: license, filtered_models: sorted_models)}
+  end
+
+  # Helper function to apply filters
+  defp apply_filters(models, category, framework, license, query) do
+    models
+    |> filter_by_category(category)
+    |> filter_by_framework(framework)
+    |> filter_by_license(license)
+    |> filter_by_query(query)
+  end
+
+  defp filter_by_category(models, "all"), do: models
+  defp filter_by_category(models, category), do: Enum.filter(models, &(&1.category == category))
+
+  defp filter_by_framework(models, "all"), do: models
+  defp filter_by_framework(models, framework), do: Enum.filter(models, &(&1.framework == framework))
+
+  defp filter_by_license(models, "all"), do: models
+  defp filter_by_license(models, license), do: Enum.filter(models, &(&1.license == license))
+
+  defp filter_by_query(models, ""), do: models
+  defp filter_by_query(models, query) do
+    Enum.filter(models, fn m ->
+      String.contains?(String.downcase(m.name), query) or
+        String.contains?(String.downcase(m.provider.name), query) or
+        String.contains?(String.downcase(m.author || ""), query) or
+        Enum.any?(m.tags || [], &String.contains?(String.downcase(&1), query))
+    end)
+  end
+
   # Helper function to apply sorting based on the sort_by parameter
   defp apply_sorting(models, sort_by) do
     model_ids = Enum.map(models, fn model -> model.id end)
@@ -76,6 +117,9 @@ defmodule DreamapiWeb.ModelsLive do
       "usage" -> Models.list_models_by_usage() |> Enum.filter(fn model -> model.id in model_ids end)
       "rating" -> Models.list_models_by_rating() |> Enum.filter(fn model -> model.id in model_ids end)
       "popularity" -> Models.list_models_by_popularity() |> Enum.filter(fn model -> model.id in model_ids end)
+      "downloads" -> Enum.sort_by(models, &Models.get_model_total_downloads(&1.id), :desc)
+      "size" -> Enum.sort_by(models, &(&1.total_size || 0), :asc)
+      "newest" -> Enum.sort_by(models, &(&1.inserted_at), :desc)
       _ -> models
     end
   end
@@ -165,11 +209,11 @@ defmodule DreamapiWeb.ModelsLive do
           <div>
             <h1 class="text-4xl lg:text-5xl font-black mb-3">
               <span class="bg-gradient-to-r from-yellow-500 via-amber-500 to-orange-500 bg-clip-text text-transparent">
-                AI Models
+                AI Model Library
               </span>
             </h1>
             <p class="text-lg text-base-content/70 max-w-2xl">
-              Choose from our curated collection of AI image generation models. Each one optimized for different creative needs.
+              Download and use our curated collection of AI models. Each model comes with multiple versions, documentation, and examples.
             </p>
           </div>
           
@@ -185,15 +229,15 @@ defmodule DreamapiWeb.ModelsLive do
             </div>
             <div class="text-center">
               <div class="text-2xl font-bold text-green-600">
-                {format_number(Enum.sum(Enum.map(@models, & &1.usage_count)))}
+                {format_number(Enum.sum(Enum.map(@models, & Models.get_model_total_downloads(&1.id))))}
               </div>
-              <div class="text-sm text-base-content/60">Total Usage</div>
+              <div class="text-sm text-base-content/60">Total Downloads</div>
             </div>
             <div class="text-center">
               <div class="text-2xl font-bold text-blue-600">
-                {Float.round(Enum.sum(Enum.map(@models, & Decimal.to_float(&1.rating))) / length(@models), 1)}
+                {format_number(Enum.sum(Enum.map(@models, & &1.total_size || 0)) / 1_000_000_000 |> Float.round(1))}GB
               </div>
-              <div class="text-sm text-base-content/60">Avg Rating</div>
+              <div class="text-sm text-base-content/60">Total Size</div>
             </div>
           </div>
         </div>
@@ -240,41 +284,54 @@ defmodule DreamapiWeb.ModelsLive do
               </div>
             </form>
             
-            <!-- Quick Filters and Sort -->
+            <!-- Filters and Sort -->
             <div class="flex flex-col lg:flex-row lg:items-center gap-4">
-              <!-- Quick Filters -->
+              <!-- Category Filters -->
               <div class="flex items-center gap-3">
-                <span class="text-sm text-base-content/60 mr-2">Quick filters:</span>
-                <button 
-                  phx-click="search" 
-                  phx-value-q=""
-                  class={[
-                    "min-h-[44px] px-4 py-2.5 text-sm rounded-lg transition-colors touch-manipulation",
-                    if(@query == "", do: "bg-yellow-500 text-white", else: "bg-base-200 hover:bg-base-300 active:bg-base-400")
-                  ]}
+                <span class="text-sm text-base-content/60 mr-2">Category:</span>
+                <select 
+                  phx-change="filter_category" 
+                  name="category"
+                  class="min-h-[44px] px-3 py-2 text-sm rounded-lg bg-base-200 border border-base-content/10 focus:border-yellow-500/50 focus:ring-2 focus:ring-yellow-500/20 transition-all duration-300"
                 >
-                  All
-                </button>
-                <button 
-                  phx-click="search" 
-                  phx-value-q="openai"
-                  class={[
-                    "min-h-[44px] px-4 py-2.5 text-sm rounded-lg transition-colors touch-manipulation",
-                    if(@query == "openai", do: "bg-yellow-500 text-white", else: "bg-base-200 hover:bg-base-300 active:bg-base-400")
-                  ]}
+                  <option value="all" selected={@selected_category == "all"}>All Categories</option>
+                  <option value="text-to-image" selected={@selected_category == "text-to-image"}>Text-to-Image</option>
+                  <option value="image-to-image" selected={@selected_category == "image-to-image"}>Image-to-Image</option>
+                  <option value="text-generation" selected={@selected_category == "text-generation"}>Text Generation</option>
+                  <option value="image-classification" selected={@selected_category == "image-classification"}>Image Classification</option>
+                  <option value="object-detection" selected={@selected_category == "object-detection"}>Object Detection</option>
+                </select>
+              </div>
+              
+              <!-- Framework Filters -->
+              <div class="flex items-center gap-3">
+                <span class="text-sm text-base-content/60 mr-2">Framework:</span>
+                <select 
+                  phx-change="filter_framework" 
+                  name="framework"
+                  class="min-h-[44px] px-3 py-2 text-sm rounded-lg bg-base-200 border border-base-content/10 focus:border-yellow-500/50 focus:ring-2 focus:ring-yellow-500/20 transition-all duration-300"
                 >
-                  OpenAI
-                </button>
-                <button 
-                  phx-click="search" 
-                  phx-value-q="stability"
-                  class={[
-                    "min-h-[44px] px-4 py-2.5 text-sm rounded-lg transition-colors touch-manipulation",
-                    if(@query == "stability", do: "bg-yellow-500 text-white", else: "bg-base-200 hover:bg-base-300 active:bg-base-400")
-                  ]}
+                  <option value="all" selected={@selected_framework == "all"}>All Frameworks</option>
+                  <option value="pytorch" selected={@selected_framework == "pytorch"}>PyTorch</option>
+                  <option value="tensorflow" selected={@selected_framework == "tensorflow"}>TensorFlow</option>
+                  <option value="onnx" selected={@selected_framework == "onnx"}>ONNX</option>
+                  <option value="huggingface" selected={@selected_framework == "huggingface"}>Hugging Face</option>
+                </select>
+              </div>
+              
+              <!-- License Filters -->
+              <div class="flex items-center gap-3">
+                <span class="text-sm text-base-content/60 mr-2">License:</span>
+                <select 
+                  phx-change="filter_license" 
+                  name="license"
+                  class="min-h-[44px] px-3 py-2 text-sm rounded-lg bg-base-200 border border-base-content/10 focus:border-yellow-500/50 focus:ring-2 focus:ring-yellow-500/20 transition-all duration-300"
                 >
-                  Stability
-                </button>
+                  <option value="all" selected={@selected_license == "all"}>All Licenses</option>
+                  <option value="MIT" selected={@selected_license == "MIT"}>MIT</option>
+                  <option value="Apache-2.0" selected={@selected_license == "Apache-2.0"}>Apache 2.0</option>
+                  <option value="Commercial" selected={@selected_license == "Commercial"}>Commercial</option>
+                </select>
               </div>
               
               <!-- Sort Options -->
@@ -315,14 +372,36 @@ defmodule DreamapiWeb.ModelsLive do
                 </button>
                 <button 
                   phx-click="sort" 
-                  phx-value-sort_by="popularity"
+                  phx-value-sort_by="downloads"
                   class={[
                     "min-h-[44px] px-4 py-2.5 text-sm rounded-lg transition-colors flex items-center gap-2 touch-manipulation",
-                    if(@sort_by == "popularity", do: "bg-yellow-500 text-white", else: "bg-base-200 hover:bg-base-300 active:bg-base-400")
+                    if(@sort_by == "downloads", do: "bg-yellow-500 text-white", else: "bg-base-200 hover:bg-base-300 active:bg-base-400")
                   ]}
                 >
-                  <.icon name="hero-heart" class="size-4" />
-                  Popularity
+                  <.icon name="hero-arrow-down-tray" class="size-4" />
+                  Downloads
+                </button>
+                <button 
+                  phx-click="sort" 
+                  phx-value-sort_by="size"
+                  class={[
+                    "min-h-[44px] px-4 py-2.5 text-sm rounded-lg transition-colors flex items-center gap-2 touch-manipulation",
+                    if(@sort_by == "size", do: "bg-yellow-500 text-white", else: "bg-base-200 hover:bg-base-300 active:bg-base-400")
+                  ]}
+                >
+                  <.icon name="hero-archive-box" class="size-4" />
+                  Size
+                </button>
+                <button 
+                  phx-click="sort" 
+                  phx-value-sort_by="newest"
+                  class={[
+                    "min-h-[44px] px-4 py-2.5 text-sm rounded-lg transition-colors flex items-center gap-2 touch-manipulation",
+                    if(@sort_by == "newest", do: "bg-yellow-500 text-white", else: "bg-base-200 hover:bg-base-300 active:bg-base-400")
+                  ]}
+                >
+                  <.icon name="hero-clock" class="size-4" />
+                  Newest
                 </button>
               </div>
             </div>
@@ -450,26 +529,34 @@ defmodule DreamapiWeb.ModelsLive do
                     </div>
                   </div>
                   
-                  <!-- Enhanced Engagement Stats -->
-                  <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-3 text-xs text-base-content/50">
-                      <div class="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-base-200/50 group-hover:bg-base-200 transition-colors duration-300">
-                        <.icon name="hero-heart" class="size-3 text-red-500" />
-                        <span class="font-semibold">{format_number(m.likes)}</span>
-                      </div>
-                      <div class="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-base-200/50 group-hover:bg-base-200 transition-colors duration-300">
-                        <.icon name="hero-bookmark" class="size-3 text-blue-500" />
-                        <span class="font-semibold">{format_number(m.bookmarks)}</span>
-                      </div>
-                      <div class="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-base-200/50 group-hover:bg-base-200 transition-colors duration-300">
-                        <.icon name="hero-chart-bar" class="size-3 text-green-500" />
-                        <span class="font-semibold">{format_number(m.usage_count)}</span>
-                      </div>
+                  <!-- Model Metadata -->
+                  <div class="space-y-2 mb-4">
+                    <div class="flex items-center justify-between text-xs">
+                      <span class="text-base-content/60">Framework:</span>
+                      <span class="font-semibold flex items-center gap-1">
+                        {Dreamapi.Models.Model.framework_icon(m.framework)}
+                        {m.framework}
+                      </span>
                     </div>
-                    <div class="flex items-center gap-1 px-2 py-1 rounded-lg bg-gradient-to-r from-yellow-400/20 to-amber-500/20">
-                      <.icon name="hero-star" class="size-3 text-yellow-500" />
-                      <span class="text-xs font-bold text-yellow-700 dark:text-yellow-300">{format_rating(m.rating)}</span>
+                    <div class="flex items-center justify-between text-xs">
+                      <span class="text-base-content/60">Size:</span>
+                      <span class="font-semibold">{Dreamapi.Models.Model.format_total_size(m.total_size || 0)}</span>
                     </div>
+                    <div class="flex items-center justify-between text-xs">
+                      <span class="text-base-content/60">License:</span>
+                      <span class="font-semibold">{m.license}</span>
+                    </div>
+                    <div class="flex items-center justify-between text-xs">
+                      <span class="text-base-content/60">Downloads:</span>
+                      <span class="font-semibold text-green-600">{format_number(Models.get_model_total_downloads(m.id))}</span>
+                    </div>
+                  </div>
+                  
+                  <!-- Tags -->
+                  <div :if={length(m.tags || []) > 0} class="flex flex-wrap gap-1 mb-4">
+                    <span :for={tag <- Enum.take(m.tags || [], 3)} class="px-2 py-1 rounded-full bg-base-200/50 text-xs font-medium">
+                      #{tag}
+                    </span>
                   </div>
                 </div>
                 
@@ -490,13 +577,13 @@ defmodule DreamapiWeb.ModelsLive do
                 <!-- Enhanced CTA Button -->
                 <div class="flex justify-center">
                   <.button 
-                    navigate={~p"/models/#{m.slug}"} 
+                    navigate={~p"/models/#{m.slug}/download"} 
                     variant="primary" 
                     class="min-h-[48px] py-3 px-6 rounded-lg text-sm font-bold touch-manipulation"
                   >
                     <span class="flex items-center gap-2">
-                      Start Dreaming
-                      <.icon name="hero-arrow-right" class="size-4" />
+                      Download Model
+                      <.icon name="hero-arrow-down-tray" class="size-4" />
                     </span>
                   </.button>
                 </div>
@@ -533,7 +620,7 @@ defmodule DreamapiWeb.ModelsLive do
               <span class="text-xl font-bold bg-gradient-to-r from-yellow-500 to-amber-500 bg-clip-text text-transparent">Dream Bees Art</span>
             </div>
             <p class="text-base-content/70 mb-4 max-w-md">
-              The unified API for AI image generation. Bringing together the world's best models under one roof.
+              The unified platform for AI model hosting and downloads. Bringing together the world's best models under one roof.
             </p>
           </div>
           

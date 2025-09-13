@@ -6,7 +6,7 @@ defmodule Dreamapi.Models do
   import Ecto.Query, warn: false
   alias Dreamapi.Repo
 
-  alias Dreamapi.Models.{Provider, Model, ModelUsage, ProviderSafetyStat, UserLike, UserBookmark, UserRating}
+  alias Dreamapi.Models.{Provider, Model, ModelUsage, ProviderSafetyStat, UserLike, UserBookmark, UserRating, ModelVersion, ModelFile, Download}
 
   # Provider functions
 
@@ -762,6 +762,317 @@ defmodule Dreamapi.Models do
     Repo.update_all(
       from(m in Model, where: m.id == ^model_id),
       set: [rating: avg_rating]
+    )
+  end
+
+  # Model Version functions
+
+  @doc """
+  Returns the list of model versions for a model.
+  """
+  def list_model_versions(model_id) do
+    Repo.all(
+      from mv in ModelVersion,
+        where: mv.model_id == ^model_id and mv.is_active == true,
+        order_by: [desc: :is_latest, desc: :release_date]
+    )
+  end
+
+  @doc """
+  Gets a single model version.
+  """
+  def get_model_version!(id), do: Repo.get!(ModelVersion, id)
+
+  @doc """
+  Gets the latest version of a model.
+  """
+  def get_latest_model_version(model_id) do
+    Repo.one(
+      from mv in ModelVersion,
+        where: mv.model_id == ^model_id and mv.is_latest == true and mv.is_active == true
+    )
+  end
+
+  @doc """
+  Creates a model version.
+  """
+  def create_model_version(attrs \\ %{}) do
+    %ModelVersion{}
+    |> ModelVersion.changeset(attrs)
+    |> Repo.insert()
+  end
+
+  @doc """
+  Creates a model version and raises on error.
+  """
+  def create_model_version!(attrs \\ %{}) do
+    %ModelVersion{}
+    |> ModelVersion.changeset(attrs)
+    |> Repo.insert!()
+  end
+
+  @doc """
+  Updates a model version.
+  """
+  def update_model_version(%ModelVersion{} = model_version, attrs) do
+    model_version
+    |> ModelVersion.changeset(attrs)
+    |> Repo.update()
+  end
+
+  @doc """
+  Deletes a model version.
+  """
+  def delete_model_version(%ModelVersion{} = model_version) do
+    Repo.delete(model_version)
+  end
+
+  # Model File functions
+
+  @doc """
+  Returns the list of model files for a model version.
+  """
+  def list_model_files(model_version_id) do
+    Repo.all(
+      from mf in ModelFile,
+        where: mf.model_version_id == ^model_version_id and mf.is_active == true,
+        order_by: [desc: :is_primary, asc: :file_type, asc: :filename]
+    )
+  end
+
+  @doc """
+  Gets a single model file.
+  """
+  def get_model_file!(id), do: Repo.get!(ModelFile, id)
+
+  @doc """
+  Gets a model file by filename.
+  """
+  def get_model_file_by_filename(filename) do
+    Repo.get_by(ModelFile, filename: filename)
+  end
+
+  @doc """
+  Creates a model file.
+  """
+  def create_model_file(attrs \\ %{}) do
+    %ModelFile{}
+    |> ModelFile.changeset(attrs)
+    |> Repo.insert()
+  end
+
+  @doc """
+  Creates a model file and raises on error.
+  """
+  def create_model_file!(attrs \\ %{}) do
+    %ModelFile{}
+    |> ModelFile.changeset(attrs)
+    |> Repo.insert!()
+  end
+
+  @doc """
+  Updates a model file.
+  """
+  def update_model_file(%ModelFile{} = model_file, attrs) do
+    model_file
+    |> ModelFile.changeset(attrs)
+    |> Repo.update()
+  end
+
+  @doc """
+  Deletes a model file.
+  """
+  def delete_model_file(%ModelFile{} = model_file) do
+    Repo.delete(model_file)
+  end
+
+  @doc """
+  Increments download count for a model file.
+  """
+  def increment_model_file_download_count(model_file_id) do
+    Repo.update_all(
+      from(mf in ModelFile, where: mf.id == ^model_file_id),
+      inc: [download_count: 1]
+    )
+  end
+
+  # Download functions
+
+  @doc """
+  Records a download.
+  """
+  def record_download(attrs \\ %{}) do
+    %Download{}
+    |> Download.changeset(attrs)
+    |> Repo.insert()
+  end
+
+  @doc """
+  Gets download statistics for a model.
+  """
+  def get_model_download_stats(model_id, days \\ 30) do
+    cutoff_date = DateTime.utc_now() |> DateTime.add(-days, :day)
+
+    total_downloads = Repo.aggregate(
+      from(d in Download, where: d.model_id == ^model_id and d.inserted_at >= ^cutoff_date),
+      :count
+    )
+
+    successful_downloads = Repo.aggregate(
+      from(d in Download, where: d.model_id == ^model_id and d.inserted_at >= ^cutoff_date and d.is_complete == true),
+      :count
+    )
+
+    failed_downloads = total_downloads - successful_downloads
+
+    avg_download_speed = Repo.aggregate(
+      from(d in Download, where: d.model_id == ^model_id and d.inserted_at >= ^cutoff_date and d.is_complete == true),
+      :avg,
+      :download_speed
+    )
+
+    %{
+      total_downloads: total_downloads,
+      successful_downloads: successful_downloads,
+      failed_downloads: failed_downloads,
+      avg_download_speed: avg_download_speed
+    }
+  end
+
+  @doc """
+  Gets recent downloads for a model.
+  """
+  def get_recent_downloads(model_id, limit \\ 10) do
+    Repo.all(
+      from d in Download,
+        where: d.model_id == ^model_id,
+        order_by: [desc: :inserted_at],
+        limit: ^limit
+    )
+  end
+
+  # Model hosting specific functions
+
+  @doc """
+  Gets hosted models (models with files).
+  """
+  def list_hosted_models do
+    Repo.all(
+      from m in Model,
+        where: m.is_active == true and m.model_type == "hosted",
+        preload: [:provider, :model_versions],
+        order_by: [desc: :is_featured, asc: :sort_order, desc: :usage_count]
+    )
+  end
+
+  @doc """
+  Gets featured models.
+  """
+  def list_featured_models do
+    Repo.all(
+      from m in Model,
+        where: m.is_active == true and m.is_featured == true,
+        preload: [:provider, :model_versions],
+        order_by: [asc: :sort_order, desc: :usage_count]
+    )
+  end
+
+  @doc """
+  Gets models by category.
+  """
+  def list_models_by_category(category) do
+    Repo.all(
+      from m in Model,
+        where: m.is_active == true and m.category == ^category,
+        preload: [:provider, :model_versions],
+        order_by: [desc: :is_featured, asc: :sort_order, desc: :usage_count]
+    )
+  end
+
+  @doc """
+  Gets models by framework.
+  """
+  def list_models_by_framework(framework) do
+    Repo.all(
+      from m in Model,
+        where: m.is_active == true and m.framework == ^framework,
+        preload: [:provider, :model_versions],
+        order_by: [desc: :is_featured, asc: :sort_order, desc: :usage_count]
+    )
+  end
+
+  @doc """
+  Gets models by license.
+  """
+  def list_models_by_license(license) do
+    Repo.all(
+      from m in Model,
+        where: m.is_active == true and m.license == ^license,
+        preload: [:provider, :model_versions],
+        order_by: [desc: :is_featured, asc: :sort_order, desc: :usage_count]
+    )
+  end
+
+  @doc """
+  Gets models by difficulty level.
+  """
+  def list_models_by_difficulty(difficulty_level) do
+    Repo.all(
+      from m in Model,
+        where: m.is_active == true and m.difficulty_level == ^difficulty_level,
+        preload: [:provider, :model_versions],
+        order_by: [desc: :is_featured, asc: :sort_order, desc: :usage_count]
+    )
+  end
+
+  @doc """
+  Search models by tags.
+  """
+  def search_models_by_tags(tags) when is_list(tags) do
+    Repo.all(
+      from m in Model,
+        where: m.is_active == true and fragment("? && ?", m.tags, ^tags),
+        preload: [:provider, :model_versions],
+        order_by: [desc: :is_featured, asc: :sort_order, desc: :usage_count]
+    )
+  end
+
+  @doc """
+  Gets model with all related data for download page.
+  """
+  def get_model_with_files!(slug) do
+    Repo.one!(
+      from m in Model,
+        where: m.slug == ^slug and m.is_active == true,
+        preload: [
+          :provider,
+          model_versions: [
+            model_files: []
+          ]
+        ]
+    )
+  end
+
+  @doc """
+  Gets total download count for a model.
+  """
+  def get_model_total_downloads(model_id) do
+    Repo.aggregate(
+      from(d in Download, where: d.model_id == ^model_id and d.is_complete == true),
+      :count
+    )
+  end
+
+  @doc """
+  Gets model file with download URL.
+  """
+  def get_model_file_for_download(filename) do
+    Repo.one(
+      from mf in ModelFile,
+        join: mv in assoc(mf, :model_version),
+        join: m in assoc(mv, :model),
+        where: mf.filename == ^filename and mf.is_active == true and m.is_active == true,
+        preload: [:model_version, model: :provider]
     )
   end
 end

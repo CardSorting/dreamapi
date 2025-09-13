@@ -72,12 +72,24 @@ sber_provider = Models.create_provider!(%{
 })
 
 # Create AI models
-Models.create_model!(%{
-  external_id: "dalle-3",
+dalle_model = Models.create_model!(%{
   name: "DALL·E 3",
   slug: "dall-e-3",
   provider_id: openai_provider.id,
-  kind: "Text-to-Image",
+  category: "text-to-image",
+  framework: "pytorch",
+  model_format: "safetensors",
+  total_size: 2_500_000_000, # 2.5GB
+  license: "Commercial",
+  author: "OpenAI",
+  repository_url: "https://github.com/openai/dall-e-3",
+  documentation_url: "https://platform.openai.com/docs/guides/images",
+  tags: ["text-to-image", "high-quality", "commercial"],
+  difficulty_level: "beginner",
+  hardware_requirements: %{"gpu_memory" => "8GB", "cpu_cores" => 4},
+  is_public: true,
+  is_featured: true,
+  uploaded_by: "admin",
   notes: "Balanced quality · 1024×1024",
   usage_count: 15420,
   likes: 892,
@@ -93,12 +105,24 @@ Models.create_model!(%{
   sort_order: 1
 })
 
-Models.create_model!(%{
-  external_id: "flux-schnell",
+flux_model = Models.create_model!(%{
   name: "Flux 1 Schnell",
   slug: "flux-1-schnell",
   provider_id: black_forest_provider.id,
-  kind: "Text-to-Image",
+  category: "text-to-image",
+  framework: "pytorch",
+  model_format: "safetensors",
+  total_size: 1_800_000_000, # 1.8GB
+  license: "MIT",
+  author: "Black Forest Labs",
+  repository_url: "https://github.com/blackforestlabs/flux",
+  documentation_url: "https://docs.blackforestlabs.ai/flux",
+  tags: ["text-to-image", "fast", "open-source"],
+  difficulty_level: "beginner",
+  hardware_requirements: %{"gpu_memory" => "6GB", "cpu_cores" => 2},
+  is_public: true,
+  is_featured: true,
+  uploaded_by: "admin",
   notes: "Fast generation · 1024×1024",
   usage_count: 12850,
   likes: 756,
@@ -114,12 +138,24 @@ Models.create_model!(%{
   sort_order: 2
 })
 
-Models.create_model!(%{
-  external_id: "sdxl-1.0",
+sdxl_model = Models.create_model!(%{
   name: "SDXL 1.0",
   slug: "sdxl-1-0",
   provider_id: stability_provider.id,
-  kind: "Text-to-Image",
+  category: "text-to-image",
+  framework: "pytorch",
+  model_format: "safetensors",
+  total_size: 3_200_000_000, # 3.2GB
+  license: "Apache-2.0",
+  author: "Stability AI",
+  repository_url: "https://github.com/Stability-AI/generative-models",
+  documentation_url: "https://platform.stability.ai/docs/features/models/sdxl",
+  tags: ["text-to-image", "detailed", "open-source"],
+  difficulty_level: "intermediate",
+  hardware_requirements: %{"gpu_memory" => "10GB", "cpu_cores" => 4},
+  is_public: true,
+  is_featured: false,
+  uploaded_by: "admin",
   notes: "Detailed outputs · 1024×1024",
   usage_count: 9870,
   likes: 634,
@@ -135,12 +171,24 @@ Models.create_model!(%{
   sort_order: 3
 })
 
-Models.create_model!(%{
-  external_id: "gpt-image-1",
+gpt_image_model = Models.create_model!(%{
   name: "GPT-Image-1",
   slug: "gpt-image-1",
   provider_id: openai_provider.id,
-  kind: "Text-to-Image",
+  category: "text-to-image",
+  framework: "pytorch",
+  model_format: "safetensors",
+  total_size: 1_500_000_000, # 1.5GB
+  license: "Commercial",
+  author: "OpenAI",
+  repository_url: "https://github.com/openai/gpt-image",
+  documentation_url: "https://platform.openai.com/docs/guides/images",
+  tags: ["text-to-image", "high-quality", "commercial"],
+  difficulty_level: "beginner",
+  hardware_requirements: %{"gpu_memory" => "6GB", "cpu_cores" => 2},
+  is_public: true,
+  is_featured: false,
+  uploaded_by: "admin",
   notes: "High quality · 1024×1024",
   usage_count: 7650,
   likes: 423,
@@ -156,12 +204,24 @@ Models.create_model!(%{
   sort_order: 4
 })
 
-Models.create_model!(%{
-  external_id: "playground-v2.5",
+playground_model = Models.create_model!(%{
   name: "Playground v2.5",
   slug: "playground-v2-5",
   provider_id: playground_provider.id,
-  kind: "Text-to-Image",
+  category: "text-to-image",
+  framework: "tensorflow",
+  model_format: "h5",
+  total_size: 2_100_000_000, # 2.1GB
+  license: "MIT",
+  author: "Playground AI",
+  repository_url: "https://github.com/playgroundai/playground-v2",
+  documentation_url: "https://docs.playgroundai.com/v2.5",
+  tags: ["text-to-image", "artistic", "open-source"],
+  difficulty_level: "intermediate",
+  hardware_requirements: %{"gpu_memory" => "8GB", "cpu_cores" => 4},
+  is_public: true,
+  is_featured: false,
+  uploaded_by: "admin",
   notes: "Artistic style",
   usage_count: 5430,
   likes: 298,
@@ -177,12 +237,24 @@ Models.create_model!(%{
   sort_order: 5
 })
 
-Models.create_model!(%{
-  external_id: "kandinsky-2.2",
+kandinsky_model = Models.create_model!(%{
   name: "Kandinsky 2.2",
   slug: "kandinsky-2-2",
   provider_id: sber_provider.id,
-  kind: "Text-to-Image",
+  category: "text-to-image",
+  framework: "pytorch",
+  model_format: "safetensors",
+  total_size: 2_800_000_000, # 2.8GB
+  license: "Apache-2.0",
+  author: "Sber AI",
+  repository_url: "https://github.com/sberbank-ai/Kandinsky_2",
+  documentation_url: "https://docs.sber.ai/kandinsky",
+  tags: ["text-to-image", "creative", "open-source"],
+  difficulty_level: "advanced",
+  hardware_requirements: %{"gpu_memory" => "12GB", "cpu_cores" => 6},
+  is_public: true,
+  is_featured: false,
+  uploaded_by: "admin",
   notes: "Creative composition",
   usage_count: 3210,
   likes: 187,
@@ -197,6 +269,96 @@ Models.create_model!(%{
   user_retention: Decimal.new("0.45"),
   sort_order: 6
 })
+
+# Create model versions and files
+IO.puts("Creating model versions and files...")
+
+# DALL-E 3 versions
+dalle_v1 = Models.create_model_version!(%{
+  model_id: dalle_model.id,
+  version: "1.0.0",
+  description: "Initial release of DALL-E 3 with improved image generation capabilities",
+  changelog: "First stable release with enhanced prompt understanding and image quality",
+  is_stable: true,
+  is_latest: true,
+  release_date: ~U[2024-01-01 00:00:00Z],
+  model_size: 2_500_000_000,
+  compatibility_info: %{"python" => ">=3.8", "pytorch" => ">=1.12.0"},
+  created_by: "admin"
+})
+
+# Create model files for DALL-E 3
+Models.create_model_file!(%{
+  model_id: dalle_model.id,
+  model_version_id: dalle_v1.id,
+  filename: "dall-e-3-v1.0.0.safetensors",
+  original_filename: "dall-e-3-v1.0.0.safetensors",
+  file_path: "/uploads/models/dall-e-3-v1.0.0.safetensors",
+  file_size: 2_500_000_000,
+  mime_type: "application/octet-stream",
+  checksum: "sha256:abc123def456",
+  file_type: "model",
+  is_primary: true,
+  uploaded_by: "admin"
+})
+
+Models.create_model_file!(%{
+  model_id: dalle_model.id,
+  model_version_id: dalle_v1.id,
+  filename: "dall-e-3-config.json",
+  original_filename: "config.json",
+  file_path: "/uploads/models/dall-e-3-config.json",
+  file_size: 1024,
+  mime_type: "application/json",
+  checksum: "sha256:def456ghi789",
+  file_type: "config",
+  is_primary: false,
+  uploaded_by: "admin"
+})
+
+Models.create_model_file!(%{
+  model_id: dalle_model.id,
+  model_version_id: dalle_v1.id,
+  filename: "dall-e-3-readme.md",
+  original_filename: "README.md",
+  file_path: "/uploads/models/dall-e-3-readme.md",
+  file_size: 2048,
+  mime_type: "text/markdown",
+  checksum: "sha256:ghi789jkl012",
+  file_type: "readme",
+  is_primary: false,
+  uploaded_by: "admin"
+})
+
+# Flux 1 Schnell versions
+flux_v1 = Models.create_model_version!(%{
+  model_id: flux_model.id,
+  version: "1.0.0",
+  description: "Fast and efficient text-to-image generation model",
+  changelog: "Initial release with optimized inference speed",
+  is_stable: true,
+  is_latest: true,
+  release_date: ~U[2024-01-05 00:00:00Z],
+  model_size: 1_800_000_000,
+  compatibility_info: %{"python" => ">=3.8", "pytorch" => ">=1.12.0"},
+  created_by: "admin"
+})
+
+Models.create_model_file!(%{
+  model_id: flux_model.id,
+  model_version_id: flux_v1.id,
+  filename: "flux-1-schnell-v1.0.0.safetensors",
+  original_filename: "flux-1-schnell-v1.0.0.safetensors",
+  file_path: "/uploads/models/flux-1-schnell-v1.0.0.safetensors",
+  file_size: 1_800_000_000,
+  mime_type: "application/octet-stream",
+  checksum: "sha256:jkl012mno345",
+  file_type: "model",
+  is_primary: true,
+  uploaded_by: "admin"
+})
+
+IO.puts("Model versions and files created successfully!")
 
 # Seed provider safety stats for all providers
 IO.puts("Seeding provider safety stats...")
